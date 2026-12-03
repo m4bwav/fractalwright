@@ -124,7 +124,7 @@ Bourke also lists two long algae systems (angle 12) and a leaf with length facto
 
 ### 4b. Symmetric icon sets checked (0.7.0)
 
-Field and Golubitsky, *Symmetry in Chaos* 2nd ed. (SIAM 2009), Table A.1, order (lambda, alpha, beta, gamma, omega, n). The book itself was not on disk; the table was read from a transcription of Tables A.1-A.5 with figure numbers, https://github.com/Nicetouuuu/symmetry-in-chaos-matlab `appendixA_plot.m` (fetched 2026-11-14). Mike Field's own page (https://sites.me.ucsb.edu/~mjfield/ag/icons/icons_tech.html) returned 403. Both 0.6.0 presets matched; four more were added. Tests: tests/test_gen.py `PublishedParameterTests` (values, Z_n equivariance, the reflection only when omega = 0).
+Field and Golubitsky, *Symmetry in Chaos* 2nd ed. (SIAM 2009), Table A.1, order (lambda, alpha, beta, gamma, omega, n). The book itself was not available; the table was read from a transcription of Tables A.1-A.5 with figure numbers, https://github.com/Nicetouuuu/symmetry-in-chaos-matlab `appendixA_plot.m` (fetched 2026-11-14). Mike Field's own page (https://sites.me.ucsb.edu/~mjfield/ag/icons/icons_tech.html) returned 403. Both 0.6.0 presets matched; four more were added. Tests: tests/test_gen.py `PublishedParameterTests` (values, Z_n equivariance, the reflection only when omega = 0).
 
 | preset | figure, name | parameters |
 |---|---|---|
@@ -203,7 +203,7 @@ From *Strange Attractors: Creating Patterns in Chaos* (1993, free online) [S5][S
 
 - Exact figure numbers and angle for ABOP context-sensitive and parametric examples
   (1.31, 1.33, 1.35+) were not read; pages 30-45 of [S1] need a pass.
-- Symmetric icon table: answered from a transcription (section 4b); check against the printed book when it is on disk.
+- Symmetric icon table: answered from a transcription (section 4b); check against the printed book when it is available.
 - Dimension window for "pleasing": answered from the Pickover reprint (section 5), still a book
   rule until our own viewers agree.
 - Should the GPU path (WebGL explorer) share code with the CLI renderer?

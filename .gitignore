@@ -3,3 +3,4 @@ __pycache__/
 bench/.venv/
 bench/out/
 .pytest_cache/
+ai-docs/books/local-paths.md

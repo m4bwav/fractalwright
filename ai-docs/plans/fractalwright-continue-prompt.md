@@ -97,7 +97,7 @@ Hub skill (and siblings only if the catalogue lint says one description cannot c
 
 ### Step G. Books
 
-`ai-docs/notes/books.md` lists what Mark could supply, with a status per title. When one turns up on disk (`Ai/technique-harvest/scripts/book_harvest.py find`), a reader subagent distills it with readwright under `Ai/technique-harvest/ai-docs/books/BUILD-BRIEF.md`; only tested rules enter the skill. Free online titles are fetched and read without waiting.
+`ai-docs/notes/books.md` lists what Mark could supply, with a status per title. When one is available in the books folder Mark names for this session (ask, or read the git-ignored `ai-docs/books/local-paths.md` if present; `Ai/technique-harvest/scripts/book_harvest.py find` searches it), a reader subagent distills it with readwright under `Ai/technique-harvest/ai-docs/books/BUILD-BRIEF.md`; only tested rules enter the skill. Free online titles are fetched and read without waiting.
 
 ## 4. Stop before anything that needs the owner
 
