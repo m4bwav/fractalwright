@@ -1,6 +1,6 @@
 # Books for fractalwright
 
-Status values: wanted, owned (path), distilled (date, what it fed). Listed from memory on 2026-11-14 and not yet checked against a catalogue: confirm each title, author and edition (Open Library, through everscout-library) before telling Mark to buy one. Add better titles as the research finds them and say why.
+Status values: wanted, owned, distilled (date, what it fed). Listed from memory on 2026-11-14 and not yet checked against a catalogue: confirm each title, author and edition (Open Library, through everscout-library) before telling Mark to buy one. Add better titles as the research finds them and say why.
 
 ## If Mark supplies only five
 
@@ -16,14 +16,14 @@ Status values: wanted, owned (path), distilled (date, what it fed). Listed from 
 
 | # | Title | Author | Feeds | Status |
 |---|---|---|---|---|
-| 1 | The Fractal Geometry of Nature | Benoit Mandelbrot | history, vocabulary | owned (<books folder>/Unorganized/Mandelbrot/Benoit Mandelbrot- The Fractal Geometry of Nature.pdf, scan, OCRed 2026-11-14); notes written 2026-11-14; built 2026-11-14 (Richardson, lacunarity, spectral terrain default) |
+| 1 | The Fractal Geometry of Nature | Benoit Mandelbrot | history, vocabulary | owned (scan, OCRed 2026-11-14); notes written 2026-11-14; built 2026-11-14 (Richardson, lacunarity, spectral terrain default) |
 | 2 | The Beauty of Fractals | Heinz-Otto Peitgen, Peter Richter | escape-time pictures, colouring | wanted |
 | 3 | The Science of Fractal Images | Peitgen, Dietmar Saupe (eds.) | algorithms: escape time, distance estimate, fBm, terrain | wanted |
 | 4 | Chaos and Fractals: New Frontiers of Science | Peitgen, Hartmut Jürgens, Saupe | explain, measure, IFS, L-systems | wanted |
 | 5 | Fractals Everywhere | Michael Barnsley | IFS, collage theorem | wanted |
 | 6 | The Algorithmic Beauty of Plants | Przemyslaw Prusinkiewicz, Aristid Lindenmayer | L-systems (free PDF from the authors' site) | wanted, free |
 | 7 | Indra's Pearls | David Mumford, Caroline Series, David Wright | Kleinian groups, limit sets | wanted |
-| 8 | Fractal Geometry: Mathematical Foundations and Applications | Kenneth Falconer | dimension, the maths behind `measure` | owned, 2nd ed. 2003 (<books folder>/Unorganized/Fractal_Geometry_Mathematical_Foundations_and_Applications_2nd_Edition..pdf/Fractal_Geometry_Mathematical_Foundations_and_Applications_2nd_Edition.pdf); built 2026-11-14 (measure v2; ruler walk and IFS fit left out) |
+| 8 | Fractal Geometry: Mathematical Foundations and Applications | Kenneth Falconer | dimension, the maths behind `measure` | owned, 2nd ed. 2003; built 2026-11-14 (measure v2; ruler walk and IFS fit left out) |
 | 9 | Chaos: Making a New Science | James Gleick | history and people | wanted |
 | 10 | Nonlinear Dynamics and Chaos | Steven Strogatz | attractors, bifurcations | wanted |
 | 11 | Strange Attractors: Creating Patterns in Chaos | Julien C. Sprott | attractor search and aesthetics (author offers a free PDF) | wanted, free |
@@ -35,8 +35,8 @@ Status values: wanted, owned (path), distilled (date, what it fed). Listed from 
 
 | Title | Author | Feeds | Status |
 |---|---|---|---|
-| Chaos and Fractals: A Computer Graphical Journey (1998 paper collection; not Peitgen's #4) | Clifford Pickover (ed.) | attractor/IFS search scoring, IFS probabilities and bounds, Mariani-Silver fill, family origins | owned (<books folder>/Unorganized/Chaos_Fractal/Clifford Pickover - Chaos and Fractals [OCR].pdf); built 2026-11-14 (attractor-search window, IFS |det| + discard + ball cover; Mariani-Silver failed its bar) |
-| Chaos and Fractals: An Elementary Introduction (2012) | David P. Feldman | explain beginner path, cobweb/bifurcation, box-count cautions, Lyapunov units | owned (<books folder>/Unorganized/Chaos and Fractals_ An Elementa - David P. Feldman.pdf); built 2026-11-14 (explain logistic, cobweb/bifurcation, Lyapunov bits, shadowing, box-count cautions) |
+| Chaos and Fractals: A Computer Graphical Journey (1998 paper collection; not Peitgen's #4) | Clifford Pickover (ed.) | attractor/IFS search scoring, IFS probabilities and bounds, Mariani-Silver fill, family origins | owned; built 2026-11-14 (attractor-search window, IFS |det| + discard + ball cover; Mariani-Silver failed its bar) |
+| Chaos and Fractals: An Elementary Introduction (2012) | David P. Feldman | explain beginner path, cobweb/bifurcation, box-count cautions, Lyapunov units | owned; built 2026-11-14 (explain logistic, cobweb/bifurcation, Lyapunov bits, shadowing, box-count cautions) |
 
 ## Rendering, shaders and generative art
 
@@ -70,19 +70,7 @@ No book covers 3D fractals or modern deep zoom well; the knowledge is in papers 
 - K. I. Martin's SuperFractalThing notes on perturbation; Claude Heiland-Allen's writing on deep zoom (mathr.co.uk).
 - Ryan Geiss's MilkDrop preset authoring guide; the projectM and Butterchurn repositories.
 
-## Neighbours already on disk
-
-Under `<books folder>/Books and Texts/Computer` (found by filename, 2026-11-14). None is a fractal book; read only if a research topic needs it:
-
-- Computer Graphics/Mathematics for Computer Graphics, 7th Ed (John Vince)
-- Computer Graphics/Computer Graphics from Scratch
-- Computer Graphics/Fundamentals of Computer Graphics 4ed
-- Computer Graphics/Computer Graphics Principles and Practice
-- Computer Graphics/Digital Image Processing, 4e (Gonzalez)
-- Game Engine Architecture Volume II: Graphics, Motion, and Sound (Jason Gregory)
-- Building Quality Shaders for Unity (Ilett); Become a Unity Shaders Guru
-
-## Read from disk (2026-11-14)
+## Read (2026-11-14)
 
 Notes under `Ai/technique-harvest/ai-docs/books/<slug>/notes.md`; verdicts pending in the main session.
 
