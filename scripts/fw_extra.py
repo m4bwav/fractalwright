@@ -401,10 +401,20 @@ def cmd_ifs(a):
 
 def cmd_terrain(a):
     z = terrain(a.method, a.k, a.H, a.seed)
+    note = ""
+    if a.erode < 0 or not 0 < a.talus < 90:
+        raise SystemExit("terrain: --erode must be >= 0 and --talus between 0 and 90 degrees")
+    if a.erode:
+        import fw_erode
+        span = float(np.ptp(z)) or 1.0
+        z, A = fw_erode.erode(z, a.erode, a.K, a.m, a.talus, a.relief, a.sea)
+        np.save(str(a.out).rsplit(".", 1)[0] + "_area.npy", A)
+        note = (f", eroded {a.erode} steps, cells with area > 100: {(A > 100).mean():.4f}, "
+                f"max slope{' (sea cells fixed, coast may exceed talus)' if a.sea else ''} {fw_erode.max_free_slope(z, span, a.relief):.2f} deg")
     g = ((z - z.min()) / (np.ptp(z) or 1) * 255).astype(np.uint8)
     _fw().write_png(a.out, arr=g)
     np.save(str(a.out).rsplit(".", 1)[0] + ".npy", z)
-    print(f"wrote {a.out} ({a.method}, {z.shape[1]}x{z.shape[0]}, H {a.H}, crease ratio {crease_ratio(z):.3f})")
+    print(f"wrote {a.out} ({a.method}, {z.shape[1]}x{z.shape[0]}, H {a.H}, crease ratio {crease_ratio(z):.3f}{note})")
     return 0
 
 
@@ -452,6 +462,13 @@ def register(sub, explain):
     s.add_argument("--k", type=int, default=9, help="side 2^k")
     s.add_argument("--H", type=float, default=0.8)
     s.add_argument("--seed", type=int, default=0)
+    s.add_argument("--erode", type=int, nargs="?", const=50, default=0,
+                   help="stream-power erosion steps with MFD drainage, then talus (bare flag: 50)")
+    s.add_argument("--K", type=float, default=0.01, help="erosion rate")
+    s.add_argument("--m", type=float, default=0.5, help="drainage-area exponent")
+    s.add_argument("--talus", type=float, default=35.0, help="talus angle in degrees")
+    s.add_argument("--relief", type=float, default=0.25, help="height range over domain width")
+    s.add_argument("--sea", action="store_true", help="keep cells at height <= 0 fixed as sea")
     s.set_defaults(fn=cmd_terrain)
     s = sub.add_parser("fif", help="fractal interpolation curve through points (vertical scalings d)")
     s.add_argument("--points", required=True, help="x,y;x,y;...")

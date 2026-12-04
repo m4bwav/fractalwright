@@ -2,6 +2,12 @@
 
 Every change to [skills/fractalwright/SKILL.md](skills/fractalwright/SKILL.md) and its companions, newest first, each with the reason. Reasons cite findings in [RESEARCH.md](RESEARCH.md) (`R-`), lessons in [LEARNINGS.md](LEARNINGS.md) (`L-`), and test runs in [TESTS.md](TESTS.md) (`T-`). State in `evergreen.json`. Protocol: MAINTENANCE.md.
 
+### C-20261203-31 - 2026-12-03 - release 0.13.0: terrain erosion
+- because: harvest of napali (stream power with MFD drainage plus talus, verdict adopt-partly); raw fBm has no drainage network
+- files: scripts/fw_erode.py (new: `drainage_area`, `talus`, `erode`, `max_free_slope`, `area_slope`), scripts/fw_extra.py (`terrain --erode --K --m --talus --relief --sea`), tests/test_extra.py (`Erode`), SKILL.md, CODEMAP.md, plugin.json files, scripts/fw.py (`VERSION`)
+- Without `--erode` the output is byte-identical (sha256 test). Measured: max slope after talus 35.08 deg at 128 px, 35.10 deg on held-out seed 7 at 256 px; cells with drainage area above 100 rise from 0.0066 to 0.0204 on that held-out case. About 3 s at 128 px, 15 s at 256 px, 50 steps.
+- Version 0.12.0 to 0.13.0.
+
 ### C-20261119-30 - 2026-11-19 - release 0.12.0: Book of Shaders rules
 - because: C-20261119-29 and the harvest.json popular-repos query (PR #34)
 - files: plugin.json files, scripts/fw.py (`VERSION`)
