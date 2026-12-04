@@ -407,7 +407,7 @@ def cmd_terrain(a):
     if a.erode:
         import fw_erode
         span = float(np.ptp(z)) or 1.0
-        z, A = fw_erode.erode(z, a.erode, a.K, a.m, a.talus, a.relief, a.sea)
+        z, A = fw_erode.erode(z, a.erode, a.K, a.m, a.talus, a.relief, a.sea, fill=a.fill)
         np.save(str(a.out).rsplit(".", 1)[0] + "_area.npy", A)
         note = (f", eroded {a.erode} steps, cells with area > 100: {(A > 100).mean():.4f}, "
                 f"max slope{' (sea cells fixed, coast may exceed talus)' if a.sea else ''} {fw_erode.max_free_slope(z, span, a.relief):.2f} deg")
@@ -469,6 +469,7 @@ def register(sub, explain):
     s.add_argument("--talus", type=float, default=35.0, help="talus angle in degrees")
     s.add_argument("--relief", type=float, default=0.25, help="height range over domain width")
     s.add_argument("--sea", action="store_true", help="keep cells at height <= 0 fixed as sea")
+    s.add_argument("--fill", action="store_true", help="with --erode: fill depressions before routing so rivers reach the edge")
     s.set_defaults(fn=cmd_terrain)
     s = sub.add_parser("fif", help="fractal interpolation curve through points (vertical scalings d)")
     s.add_argument("--points", required=True, help="x,y;x,y;...")

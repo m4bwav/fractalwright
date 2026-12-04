@@ -3,7 +3,7 @@ name: fractalwright
 description: "Render, animate, measure and identify fractals as reproducible recipes (PNG or mp4 plus a recipe JSON that redraws it): Mandelbrot, Julia, Burning Ship and Multibrot stills, deep zooms, zoom, morph and loop videos with a flash check, audio-reactive music videos and visualizers from a song, fractal flames, IFS, L-systems, strange attractors, fBm terrain, box-counting dimension. Use whenever the user wants a fractal image, wallpaper or video, asks 'render a Mandelbrot zoom', 'make a fractal flame', 'winamp-style visualizer for this song', 'what fractal is this picture', 'measure the fractal dimension of this coastline', or wants to redraw a fractal exactly. Also 'refresh fractalwright'. Not for general shaders (threewright), mastering music (musicwright) or pixel art (pixelwright)."
 license: MIT
 metadata:
-  version: 0.13.0
+  version: 0.14.0
 ---
 
 # fractalwright
@@ -36,7 +36,7 @@ Run the task straight away. Run `FW doctor` only when a command fails for a miss
 
 ## Step 2c: IFS, attractors, terrain, interpolation
 
-`FW ifs sierpinski|fern|unequal-tiles -o out.png` (chaos game, p by |det|, first 20 points dropped, framed by a ball that provably holds the attractor). `FW attractor-search --hits 5 -o best.png` (Sprott quadratic maps ranked by D2 1.1-1.5 and small L, a book rule; Lyapunov in bits). `FW terrain -o t.png [--method midpoint] [--H 0.8]` (spectral by default; midpoint creases measured) writes a PNG and `.npy`; `--erode [N]` (default 50 steps) carves it with stream-power erosion over multiple-flow-direction drainage, then slumps slopes to `--talus 35` degrees (`--K 0.01 --m 0.5`, `--sea` pins cells at or below 0) and writes `_area.npy` with the drainage area. `FW fif --points "0,0;1,1;2,0" --d 0.5,-0.5 -o f.png [--numbers y.txt]` draws a fractal interpolation curve through the points.
+`FW ifs sierpinski|fern|unequal-tiles -o out.png` (chaos game, p by |det|, first 20 points dropped, framed by a ball that provably holds the attractor). `FW attractor-search --hits 5 -o best.png` (Sprott quadratic maps ranked by D2 1.1-1.5 and small L, a book rule; Lyapunov in bits). `FW terrain -o t.png [--method midpoint] [--H 0.8]` (spectral by default; midpoint creases measured) writes a PNG and `.npy`; `--erode [N]` (default 50 steps) carves it with stream-power erosion over multiple-flow-direction drainage, then slumps slopes to `--talus 35` degrees (`--K 0.01 --m 0.5`, `--sea` pins cells at or below 0, `--fill` fills pits before each routing step so every river reaches the edge; without it about 5 to 9 % of the water does) and writes `_area.npy` with the drainage area. `FW fif --points "0,0;1,1;2,0" --d 0.5,-0.5 -o f.png [--numbers y.txt]` draws a fractal interpolation curve through the points.
 
 ## Step 2d: flames, L-systems, attractors
 

@@ -4,6 +4,11 @@ Test runs for [skills/fractalwright/SKILL.md](skills/fractalwright/SKILL.md). Ca
 
 A test passes on evidence (a tool call in the trace, a file, a marker, a log line), never on the transcript's claim that something was done.
 
+### T-20261204-19 · 2026-12-04 · unittest (tests/) · Windows, Python 3.11, numpy · 165/167; the same 2 test_fw.Video failures as on origin/main
+- tests/test_extra.py `Fill` (2 new): a walled bowl has 9 interior sinks and 0 after filling, heights only rise, outlets unchanged; seed 1 at 128 px, 50 steps: outlet share 0.0437 without fill (bar below 0.2), 1.0000 with fill (bar above 0.999), 0 sinks, max slope still at most 35.15 deg.
+- held-out: seed 7, 256 px, not used in tuning: outlet share 0.0478 before, 1.0000 after; interior sinks 456 before, 0 after.
+- led to: C-20261204-32
+
 ### T-20261203-18 Â· 2026-12-03 Â· unittest (tests/) Â· Windows, Python 3.11.9, numpy Â· 163/165; the 2 failures (test_fw.Video sheet and mp4: argparse refuses values starting with '-') fail the same on origin/main
 - tests/test_extra.py `Erode` (5 new): area-histogram log-log slope below -1.5 (measured -1.91 to -2.05, seeds 0-2); max free slope after talus at most 35.15 deg (measured 35.077, stop rule 0.002 cell heights); no-erode PNG and .npy sha256 equal to the pre-change output; sea cells unchanged with `sea=True`.
 - held-out: seed 7, 256 px, not used in tuning: cells with area > 100 0.0066 before, 0.0204 after; max slope 35.10 deg.

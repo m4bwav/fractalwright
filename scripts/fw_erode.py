@@ -3,10 +3,14 @@
 harvestwright: napali https://github.com/Leonxlnx/napali tier - 2026-12-03
 Method idea (stream power law, MFD drainage, talus slumping, pinned sea cells) from the napali notes;
 code written fresh in NumPy. Used by `fw.py terrain --erode N`.
+harvestwright: procedural-alpine-lake https://github.com/Leonxlnx/procedural-alpine-lake tier - 2026-12-04
+`fill_depressions` and `--fill` (depression filling before routing) from that repo's README method list;
+unlicensed source, so ideas only: priority-flood with epsilon as in Barnes, Lehman and Mulla (2014).
 
 Units: the domain is 1 wide and the height range is `relief` (default 0.25), so a slope is rise over run
 in those units. Border cells are fixed outlets; with sea pinning, cells at height <= 0 are fixed too.
 """
+import heapq
 import math
 
 import numpy as np
@@ -39,6 +43,33 @@ def flow_weights(h, p=1.1):
     s = np.where(drop > 0, drop, 0.0) ** p
     tot = s.sum(0)
     return np.divide(s, tot, out=np.zeros_like(s), where=tot > 0)
+
+
+def fill_depressions(h, fixed, eps=1e-3):
+    """Priority-flood with epsilon (Barnes, Lehman and Mulla 2014): raise every free cell that cannot drain to a
+    fixed cell to its spill height plus eps per cell of path, so all water reaches an outlet. Heights in cell units;
+    fixed cells are the outlets and stay as given. Only raises cells, never lowers them."""
+    h = np.array(h, float)
+    n, m = h.shape
+    done = fixed.copy()
+    pq = [(h[i, j], i, j) for i, j in zip(*np.nonzero(fixed))]
+    heapq.heapify(pq)
+    while pq:
+        z, i, j = heapq.heappop(pq)
+        for dy, dx in DIRS:
+            y, x = i + dy, j + dx
+            if 0 <= y < n and 0 <= x < m and not done[y, x]:
+                done[y, x] = True
+                if h[y, x] <= z + eps:
+                    h[y, x] = z + eps
+                heapq.heappush(pq, (h[y, x], y, x))
+    return h
+
+
+def interior_sinks(h, fixed):
+    """Count free cells with no strictly lower neighbour: water routed there never reaches an outlet."""
+    low = (h[None] - _neighbours(h) > 0).any(0)
+    return int((~low & ~fixed).sum())
 
 
 def drainage_area(h, fixed=None, p=1.1, A=None, sweeps=None):
@@ -80,8 +111,10 @@ def talus(h, angle_deg, fixed, iters=4000):
     return h
 
 
-def erode(z, n_iter, K=0.01, m=0.5, talus_deg=35.0, relief=0.25, sea=False, p=1.1):
+def erode(z, n_iter, K=0.01, m=0.5, talus_deg=35.0, relief=0.25, sea=False, p=1.1, fill=False):
     """Erode heightfield z (any units) for n_iter stream-power steps, then slump to talus_deg.
+    fill=True fills depressions before every routing step and once after talus, so channels run to the
+    outlets instead of ending in pits (filled pits become gently sloped flats, like lakes).
     Returns (eroded z in the input units, drainage area in cells)."""
     z = np.asarray(z, float)
     lo, span = z.min(), (np.ptp(z) or 1.0)
@@ -93,6 +126,8 @@ def erode(z, n_iter, K=0.01, m=0.5, talus_deg=35.0, relief=0.25, sea=False, p=1.
         fixed |= z <= 0
     A = None
     for _ in range(n_iter):
+        if fill:
+            h = fill_depressions(h, fixed)
         A = drainage_area(h, fixed, p, A, sweeps=8)
         nb = _neighbours(h)
         S = ((h[None] - nb) / DIST[:, None, None]).max(0).clip(min=0)
@@ -100,8 +135,15 @@ def erode(z, n_iter, K=0.01, m=0.5, talus_deg=35.0, relief=0.25, sea=False, p=1.
         new = np.maximum(h - dh, nb.min(0))     # never cut below the lowest neighbour
         h = np.where(fixed | (new > h), h, new)
     h = talus(h, talus_deg, fixed)
+    if fill:
+        h = fill_depressions(h, fixed)
     A = drainage_area(h, fixed, p, A)
     return np.where(fixed, z, h / (relief * n) * span + lo), A  # fixed cells exactly as given
+
+
+def outlet_share(A, fixed):
+    """Share of the free cells' water that arrives at a fixed outlet (1.0 when nothing is trapped in a pit)."""
+    return float((A[fixed] - 1).sum() / max(int((~fixed).sum()), 1))
 
 
 def max_free_slope(z, span, relief=0.25, fixed_border=True):

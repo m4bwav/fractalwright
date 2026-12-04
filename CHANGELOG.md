@@ -2,6 +2,12 @@
 
 Every change to [skills/fractalwright/SKILL.md](skills/fractalwright/SKILL.md) and its companions, newest first, each with the reason. Reasons cite findings in [RESEARCH.md](RESEARCH.md) (`R-`), lessons in [LEARNINGS.md](LEARNINGS.md) (`L-`), and test runs in [TESTS.md](TESTS.md) (`T-`). State in `evergreen.json`. Protocol: MAINTENANCE.md.
 
+### C-20261204-32 - 2026-12-04 - release 0.14.0: depression filling for terrain erosion
+- because: harvest of procedural-alpine-lake (its erosion starts with depression filling; verdict adopt-partly, unlicensed so ideas only); T-20261204-19 showed most routed water ending in pits
+- files: scripts/fw_erode.py (new: `fill_depressions` priority-flood with epsilon after Barnes, Lehman and Mulla 2014, `interior_sinks`, `outlet_share`; `erode(fill=)`), scripts/fw_extra.py (`terrain --fill`), tests/test_extra.py (`Fill`), SKILL.md, CODEMAP.md, plugin.json files, scripts/fw.py (`VERSION`)
+- Without `--fill` the output is unchanged (the `Erode` tests and sha256 still pass). Measured at 50 steps: share of water reaching an outlet 0.0869 to 1.0000 (seed 0, 128 px), held-out seed 7 at 256 px 0.0478 to 1.0000 with interior sinks 456 to 0. Cost: 25.3 s to 36.1 s at 256 px.
+- Version 0.13.0 to 0.14.0.
+
 ### C-20261203-31 - 2026-12-03 - release 0.13.0: terrain erosion
 - because: harvest of napali (stream power with MFD drainage plus talus, verdict adopt-partly); raw fBm has no drainage network
 - files: scripts/fw_erode.py (new: `drainage_area`, `talus`, `erode`, `max_free_slope`, `area_slope`), scripts/fw_extra.py (`terrain --erode --K --m --talus --relief --sea`), tests/test_extra.py (`Erode`), SKILL.md, CODEMAP.md, plugin.json files, scripts/fw.py (`VERSION`)

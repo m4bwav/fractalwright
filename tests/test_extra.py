@@ -150,6 +150,36 @@ class Erode(unittest.TestCase):
         self.assertTrue(np.array_equal(ze[sea], self.z[sea]))
 
 
+class Fill(unittest.TestCase):
+    """fill_depressions (procedural-alpine-lake harvest). Measured at 128 px, 50 steps: without fill 0.0869 (seed 0)
+    and 0.0437 (seed 1) of the water reaches an outlet, 141 and 163 interior sinks; with fill 1.0000 and 0."""
+
+    def test_bowl_spills(self):
+        import fw_erode as e
+        h = np.full((5, 5), 2.0)
+        h[1:4, 1:4] = 1.0
+        f = np.zeros(h.shape, bool)
+        f[0, :] = f[-1, :] = f[:, 0] = f[:, -1] = True
+        g = e.fill_depressions(h, f)
+        self.assertEqual(e.interior_sinks(h, f), 9)
+        self.assertEqual(e.interior_sinks(g, f), 0)
+        self.assertTrue((g >= h).all())
+        self.assertTrue(np.array_equal(g[f], h[f]))
+
+    def test_erode_fill_reaches_outlets(self):
+        import fw_erode as e
+        z = fw.synth_fbm2d(128, 0.8, 1)
+        f = np.zeros(z.shape, bool)
+        f[0, :] = f[-1, :] = f[:, 0] = f[:, -1] = True
+        _, A0 = e.erode(z, 50)
+        ze, A = e.erode(z, 50, fill=True)
+        self.assertLess(e.outlet_share(A0, f), 0.2)
+        self.assertGreater(e.outlet_share(A, f), 0.999)
+        span = float(np.ptp(z))
+        self.assertEqual(e.interior_sinks((ze - ze.min()) / span * 0.25 * 128, f), 0)
+        self.assertLessEqual(e.max_free_slope(ze, span), 35.15)
+
+
 class FIF(unittest.TestCase):
     P = [(0, 0), (1, 1), (2, 0.3), (3, 0.8), (4, 0)]
 
