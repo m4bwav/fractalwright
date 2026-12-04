@@ -108,6 +108,48 @@ class Terrain(unittest.TestCase):
             self.assertEqual(np.load(Path(t) / "t.npy").shape, (128, 128))
 
 
+class Erode(unittest.TestCase):
+    """fw_erode (napali harvest). Measured on seeds 0-2 at 128 px, 50 steps: area-histogram slope -1.91 to -2.05,
+    max free slope after talus 35.077 deg (stop rule 0.002 cell heights); seed 7 at 256 px 35.10 deg."""
+
+    @classmethod
+    def setUpClass(cls):
+        import fw_erode
+        cls.e = fw_erode
+        cls.z = fw.synth_fbm2d(128, 0.8, 0)
+        cls.ze, cls.A = fw_erode.erode(cls.z, 50)
+
+    def test_shape_finite(self):
+        self.assertEqual(self.ze.shape, self.z.shape)
+        self.assertTrue(np.isfinite(self.ze).all())
+
+    def test_drainage_power_law(self):
+        self.assertLess(self.e.area_slope(self.A), -1.5)
+        self.assertGreater((self.A > 100).mean(), 0.005)
+
+    def test_talus(self):
+        span = float(np.ptp(self.z))
+        self.assertGreater(self.e.max_free_slope(self.z, span), 60)
+        self.assertLessEqual(self.e.max_free_slope(self.ze, span), 35.15)
+
+    def test_no_erode_unchanged(self):
+        # sha256 of --k 7 seed 0 output from before fw_erode existed
+        import hashlib
+        with tempfile.TemporaryDirectory() as t:
+            out = Path(t) / "t.png"
+            subprocess.run([sys.executable, str(ROOT / "scripts" / "fw.py"), "terrain", "-o", str(out), "--k", "7"],
+                           capture_output=True, check=True)
+            self.assertEqual(hashlib.sha256(out.read_bytes()).hexdigest(),
+                             "3ddf9fe1196a7237e10f139ef409cc78db37acbc553a9a126feef02b60db15f1")
+            self.assertEqual(hashlib.sha256(np.load(Path(t) / "t.npy").tobytes()).hexdigest(),
+                             "53bfd858dd4fbd4bc88ac5751b97eb8604d6f8583b1d4e8278884d72bd1c3a33")
+
+    def test_sea_pinned(self):
+        ze, _ = self.e.erode(self.z, 5, sea=True)
+        sea = self.z <= 0
+        self.assertTrue(np.array_equal(ze[sea], self.z[sea]))
+
+
 class FIF(unittest.TestCase):
     P = [(0, 0), (1, 1), (2, 0.3), (3, 0.8), (4, 0)]
 

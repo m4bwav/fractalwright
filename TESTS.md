@@ -4,6 +4,11 @@ Test runs for [skills/fractalwright/SKILL.md](skills/fractalwright/SKILL.md). Ca
 
 A test passes on evidence (a tool call in the trace, a file, a marker, a log line), never on the transcript's claim that something was done.
 
+### T-20261203-18 · 2026-12-03 · unittest (tests/) · Windows, Python 3.11.9, numpy · 163/165; the 2 failures (test_fw.Video sheet and mp4: argparse refuses values starting with '-') fail the same on origin/main
+- tests/test_extra.py `Erode` (5 new): area-histogram log-log slope below -1.5 (measured -1.91 to -2.05, seeds 0-2); max free slope after talus at most 35.15 deg (measured 35.077, stop rule 0.002 cell heights); no-erode PNG and .npy sha256 equal to the pre-change output; sea cells unchanged with `sea=True`.
+- held-out: seed 7, 256 px, not used in tuning: cells with area > 100 0.0066 before, 0.0204 after; max slope 35.10 deg.
+- led to: C-20261203-31
+
 Entry shape: `### T-20261114-10 · 2026-11-14 · unittest (tests/) · Windows, Python 3.14.6, numpy 2.5.2, Playwright + Edge headless (ANGLE D3D11, RTX 5060 Ti) · 89/89 after rebase on audio
 - tests/test_3d.py: recipe -> JSON -> recipe and uniforms identical for 5 formulas x 2 views; composed camera in the 35-50 mm band and below the subject; unknown formula and remedy refused.
 - Mandelbulb DE lower bound (NumPy float64, same formula as the shader): 400 rays marched at fudge 1, 6 samples per step tested for set membership (24 iterations): 4 of 82,806 inside = 0.00005 (bar 0.01).
