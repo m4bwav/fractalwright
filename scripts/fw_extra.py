@@ -402,13 +402,15 @@ def cmd_ifs(a):
 def cmd_terrain(a):
     z = terrain(a.method, a.k, a.H, a.seed)
     note = ""
+    if a.erode < 0 or not 0 < a.talus < 90:
+        raise SystemExit("terrain: --erode must be >= 0 and --talus between 0 and 90 degrees")
     if a.erode:
         import fw_erode
         span = float(np.ptp(z)) or 1.0
         z, A = fw_erode.erode(z, a.erode, a.K, a.m, a.talus, a.relief, a.sea)
         np.save(str(a.out).rsplit(".", 1)[0] + "_area.npy", A)
         note = (f", eroded {a.erode} steps, cells with area > 100: {(A > 100).mean():.4f}, "
-                f"max slope {fw_erode.max_free_slope(z, span, a.relief):.2f} deg")
+                f"max slope{' (sea cells fixed, coast may exceed talus)' if a.sea else ''} {fw_erode.max_free_slope(z, span, a.relief):.2f} deg")
     g = ((z - z.min()) / (np.ptp(z) or 1) * 255).astype(np.uint8)
     _fw().write_png(a.out, arr=g)
     np.save(str(a.out).rsplit(".", 1)[0] + ".npy", z)
