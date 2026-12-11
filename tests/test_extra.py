@@ -133,16 +133,19 @@ class Erode(unittest.TestCase):
         self.assertLessEqual(self.e.max_free_slope(self.ze, span), 35.15)
 
     def test_no_erode_unchanged(self):
-        # sha256 of --k 7 seed 0 output from before fw_erode existed
-        import hashlib
+        # Without --erode the heightfield is the raw synthesis, untouched. This pinned a sha256 of the output until
+        # 2026-12-11; the FFT's last bits move with the numpy build, so it failed on a machine where nothing changed.
+        import fw_extra
+        from PIL import Image
         with tempfile.TemporaryDirectory() as t:
             out = Path(t) / "t.png"
             subprocess.run([sys.executable, str(ROOT / "scripts" / "fw.py"), "terrain", "-o", str(out), "--k", "7"],
                            capture_output=True, check=True)
-            self.assertEqual(hashlib.sha256(out.read_bytes()).hexdigest(),
-                             "3ddf9fe1196a7237e10f139ef409cc78db37acbc553a9a126feef02b60db15f1")
-            self.assertEqual(hashlib.sha256(np.load(Path(t) / "t.npy").tobytes()).hexdigest(),
-                             "53bfd858dd4fbd4bc88ac5751b97eb8604d6f8583b1d4e8278884d72bd1c3a33")
+            z = fw_extra.terrain("spectral", 7, 0.8, 0)
+            self.assertTrue(np.array_equal(np.load(Path(t) / "t.npy"), z))
+            g = ((z - z.min()) / np.ptp(z) * 255).astype(np.uint8)
+            self.assertTrue(np.array_equal(np.asarray(Image.open(out).convert("L")), g))
+            self.assertFalse((Path(t) / "t_area.npy").exists())
 
     def test_sea_pinned(self):
         ze, _ = self.e.erode(self.z, 5, sea=True)
