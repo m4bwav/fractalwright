@@ -2,6 +2,11 @@
 
 Every change to [skills/fractalwright/SKILL.md](skills/fractalwright/SKILL.md) and its companions, newest first, each with the reason. Reasons cite findings in [RESEARCH.md](RESEARCH.md) (`R-`), lessons in [LEARNINGS.md](LEARNINGS.md) (`L-`), and test runs in [TESTS.md](TESTS.md) (`T-`). State in `evergreen.json`. Protocol: MAINTENANCE.md.
 
+### C-20261211-33 - 2026-12-11 - test: the no-erode check compares data, not a hash
+- because: `Erode.test_no_erode_unchanged` failed on the machine that wrote it, at its own commit; the sha256 of the FFT output moves with the numpy build (numpy 2.5.2 here)
+- files: tests/test_extra.py
+- The test now checks that `terrain` without `--erode` writes exactly the raw synthesis (the .npy and the PNG's grey levels) and no drainage file. No change to the tool, no version change.
+
 ### C-20261204-32 - 2026-12-04 - release 0.14.0: depression filling for terrain erosion
 - because: harvest of procedural-alpine-lake (its erosion starts with depression filling; verdict adopt-partly, unlicensed so ideas only); T-20261204-19 showed most routed water ending in pits
 - files: scripts/fw_erode.py (new: `fill_depressions` priority-flood with epsilon after Barnes, Lehman and Mulla 2014, `interior_sinks`, `outlet_share`; `erode(fill=)`), scripts/fw_extra.py (`terrain --fill`), tests/test_extra.py (`Fill`), SKILL.md, CODEMAP.md, plugin.json files, scripts/fw.py (`VERSION`)
