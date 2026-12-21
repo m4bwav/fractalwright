@@ -181,6 +181,7 @@ low risk).
 | FractalShark | Matt Renzelmann (mattsaccount364) | perturbation, BLA ported from FractalZoomer, GPU reference orbit with NTT multiply, MPIR/GMP | Windows/Linux, CUDA RTX 2xxx+ | GPL-3.0 [V] |
 | FractalZoomer | hrkalona | perturbation, SA, BLA, many formulas | Java | GPL-3.0 (checked https://github.com/hrkalona/Fractal-Zoomer 2026-11-14) |
 | GAPFixFractal | bernds | arbitrary precision on CUDA | CUDA | GPL-3.0-or-later [V] |
+| mandelbrot-webgpu | Gabriel Malek (Desarso) | reference orbit in fixed-point arbitrary precision **on the GPU** (WGSL, one workgroup), rebasing, deltas with their own exponent | browser, WebGPU | GPL-3.0 (README, checked https://github.com/Desarso/mandelbrot-webgpu 2026-12-21) |
 | Deep-zoom WebGL explorers (e.g. mandelbrot perturbation shaders on Shadertoy/GitHub) | various | float32 perturbation, sometimes floatexp + rebasing | browser | mixed (Shadertoy default CC BY-NC-SA 3.0); do not copy code without checking |
 
 Licence implication: KF2+ and Fraktaler 3 are AGPL, FractalShark GPL. fractalwright must not

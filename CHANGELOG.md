@@ -2,6 +2,11 @@
 
 Every change to [skills/fractalwright/SKILL.md](skills/fractalwright/SKILL.md) and its companions, newest first, each with the reason. Reasons cite findings in [RESEARCH.md](RESEARCH.md) (`R-`), lessons in [LEARNINGS.md](LEARNINGS.md) (`L-`), and test runs in [TESTS.md](TESTS.md) (`T-`). State in `evergreen.json`. Protocol: MAINTENANCE.md.
 
+### C-20261221-34 - 2026-12-21 - research refresh: new neighbours and tool versions
+- because: R-20261221-1
+- files: references/11-tools-prior-art.md (sections 1, 2 and 4), references/03-deep-zoom.md (section 5), RESEARCH.md (Open questions, Search plan)
+- fractique and shader-skills added; the "no MCP server renders fractals" finding corrected; moderngl 6 and Mandelbulber 2.35 noted. The search plan held unfilled template lines and now names real queries. No change to SKILL.md or the scripts, no version change.
+
 ### C-20261211-33 - 2026-12-11 - test: the no-erode check compares data, not a hash
 - because: `Erode.test_no_erode_unchanged` failed on the machine that wrote it, at its own commit; the sha256 of the FFT output moves with the numpy build (numpy 2.5.2 here)
 - files: tests/test_extra.py

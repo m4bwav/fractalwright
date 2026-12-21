@@ -2,7 +2,7 @@
 
 Findings that back [skills/fractalwright/SKILL.md](skills/fractalwright/SKILL.md). Changes they caused are logged in [CHANGELOG.md](CHANGELOG.md); procedural lessons live in [LEARNINGS.md](LEARNINGS.md); test runs and their evidence in [TESTS.md](TESTS.md); schedule and state in `evergreen.json`. Protocol: MAINTENANCE.md.
 
-Topic: Fractal rendering, deep zoom, colouring, measuring and audio-reactive visuals: tools, renderers and methods. Tier `moderate`. Last refresh 2026-11-14; next due 2026-12-14.
+Topic: Fractal rendering, deep zoom, colouring, measuring and audio-reactive visuals: tools, renderers and methods. Tier `moderate`. Last refresh 2026-12-21; next due date in `evergreen.json`.
 
 ## Current understanding
 
@@ -14,50 +14,49 @@ Topic: Fractal rendering, deep zoom, colouring, measuring and audio-reactive vis
 
 ## Open questions
 
-- Scope of neighbours (cellular automata, reaction-diffusion, tilings) waits on Mark (design.md section 6).
+- Resolved: neighbours (cellular automata, reaction-diffusion, tilings) shipped as Step 2f (references/12).
+- Would a reference orbit computed on the GPU, as mandelbrot-webgpu does, remove the explorer's round trip to `/orbit`? WebGPU only, and headless WebGPU is untested here.
+- moderngl 6 drops `create_standalone_context()` (its porting notes), so once 6.0 is stable `fw.py doctor` will report "installed, no context: AttributeError". Move the probe to `loader(headless=True)` then, and test it against a real install.
 
 ## Search plan
 
 Four tracks; every refresh runs at least one query on each (scope each to the period since the last refresh; add the year). Protocol §4 explains the tracks and how tooling, practice and testing findings are judged.
 
-Subject (the goal and the latest thinking on reaching it):
+Subject:
 
-- `<query 1>`
-- `<query 2>`
-- Official forums of each tool, platform or vendor this unit depends on (announcements, deprecations, breaking changes and known bugs often land there before the docs): `<forum URL>` (announcements category: `<URL>`); a vendor Discourse, community site or the tool repository's GitHub Discussions. Search announcements first, then known issues, since the last check (`site:<forum host> <terms> <month>`, or Discourse `/latest.json`, a category `.rss`, `search.json?q=<terms> after:<date>`). Staff posts are primary sources; user posts are leads to confirm.
+- Releases since the last check, through `gh release list` and `gh api repos/<r>`: `mattsaccount364/FractalShark`, `hrkalona/Fractal-Zoomer`, `5E-324/Imagina`, `GBillotey/Fractalshades`, `buddhi1980/mandelbulber2`, `xaos-project/XaoS`, `thargor6/JWildfire`, `projectM-visualizer/projectm`, `jberg/butterchurn`, `moderngl/moderngl`, `pygfx/wgpu-py`, `librosa/librosa`
+- `mandelbrot deep zoom` and `fractal` as GitHub repository searches, created or updated since the last check, by stars
+- `"mandelbrot" perturbation OR BLA renderer <month> <year>`
+- Forums: https://fractalforums.org/ (renderer announcements and maths threads); GitHub Discussions of the tools above. mathr.co.uk for Kalles Fraktaler and Fraktaler 3 (code.mathr.co.uk answers 403)
 
-Tooling (skills, plugins, MCP servers, scripts, knowledge graphs built for this subject):
+Tooling:
 
-- `path:SKILL.md "<topic>"` on GitHub code search, sorted by recently updated; `npx skills find "<topic>"` and skills.sh for install counts
-- `https://registry.modelcontextprotocol.io/v0/servers?search=<topic>`; fallback `"<topic>" mcp server site:glama.ai OR site:pulsemcp.com`
-- `"<topic>" skill OR plugin OR "mcp server" <year> site:github.com`
-- Most used: skills.sh weekly and 24-hour installs for `<topic>` (never all-time; exclude meta and installer skills); `anthropics/claude-plugins-official` and `claude-plugins-community` searched for `<topic>` (record the tier)
-- Practitioner test on every candidate: commit in the last 90 days, issues answered, no bundled `*.test.*` or `conftest.py` from an unknown author, author has other work in the area, ships `evals/` or paired results; `path:SKILL.md "<topic>" evals OR benchmark`
-- Provenance tiebreaker: which model and reasoning setting wrote each candidate (`evals.json` / frontmatter `model`, README or changelog credit, commit messages); prefer the latest frontier model at its highest reasoning setting, read over inferred
-- Supersession sweep: `"<topic>" skill deprecated OR superseded OR archived <year>`; archive flag on every tool already listed here
+- `path:SKILL.md "mandelbrot"`, `"fractal dimension"` and `"shadertoy"` on GitHub code search; skills.sh for shader skills
+- `https://registry.modelcontextprotocol.io/v0/servers?search=mandelbrot` (`fractal` returns only name collisions)
+- Supersession sweep: archive flag and licence of every tool in references/11, `tarpetos/fractique` first
 
-Most discussed and the converged thinking (comment volume over points; what the most-used and most-discussed sources agree on becomes a claim in Current understanding):
+Practice:
 
-- `hn.algolia.com/api/v1/search_by_date?query=<topic>` and `site:reddit.com/r/ClaudeAI OR r/ClaudeCode "<topic>" <month>`
-- OpenAlex `works?search=<topic> agent&sort=cited_by_count:desc&filter=from_publication_date:<last check>`; the two most-cited through Semantic Scholar
+- `hn.algolia.com/api/v1/search_by_date?query=mandelbrot` and `fractal`, stories since the last check
+- `audio reactive visualizer shader agent skill <year>`; `generative art "claude code" OR codex <year>`
 
-Practice (how others use AI agents on this goal, and everything in between):
+Testing:
 
-- `"how I use" OR "my workflow" "<topic>" "claude code" OR codex OR cursor <year>`
-- `site:arxiv.org "<topic>" agent "case study" OR empirical OR telemetry <year>`
-- `"<topic>" site:simonwillison.net OR site:latent.space OR site:anthropic.com/engineering <year>`; hn.algolia.com `"<topic>" agent` sorted by date
+- `"fractal dimension" box-counting validation OR benchmark <year>`; arXiv `"box-counting"` by date
+- WCAG three-flash rule and photosensitivity analysis tools: any change to the thresholds in references/09
 
-Testing (how work on this subject is verified, and how skills for it are tuned):
-
-- `"<topic>" verify OR validate OR "smoke test" OR checker agent <year>` (what evidence shows the job was done)
-- `path:SKILL.md "<topic>" test OR eval OR evals` on GitHub; `"<topic>" evals OR "eval suite" OR regression "agent skill" <year>`
-- `site:arxiv.org "<topic>" agent evaluation OR benchmark <year>`; promptfoo, Inspect or DeepEval docs for assertion types that fit this subject
-
-Best sources (primary first): <official docs / changelog / official forums of the tools used / standards body / key papers; for tooling: skills.sh, the MCP registry, the anthropics plugin catalogs; for testing: the subject's own test tools and the eval-framework docs>. Sources that proved noisy: <list, so they are skipped next time; SEO "top 10" listicles and scraped mega-directories are noise by default>.
+Best sources (primary first): the repositories' own releases and changelogs, PyPI JSON, arXiv. Noisy: "fractal" in the MCP registry and in SKILL.md search (crypto, agent orchestration, video prompt packs), SEO listicles.
 
 ## Findings log
 
 Newest first. One entry per material finding; a quiet refresh gets one entry saying so. `Track` is subject, tooling, practice, or testing.
+
+### R-20261221-1 · 2026-12-21 · A fractal MCP server exists; moderngl 6 in beta
+- Summary: fractique (new since the creation pass) renders flames, 24 classic fractals and wallpapers through an app, a command line and an MCP server, under a noncommercial licence, so "no MCP server renders fractals" is no longer true. It does not measure, prove or animate. shader-skills (MIT, 1.5k stars) is a stronger general shader skill than the ones listed. moderngl 6.0 is a breaking rewrite still in beta (stable is 5.13.0). Mandelbulber 2.35 replaced its nine fractal slots with an objects tree. mandelbrot-webgpu computes the reference orbit on the GPU. librosa 1.1.0 (2026-12-14) deprecates `ref` in `onset_strength` for `S_ref`; fractalwright does not import librosa. No new release since 2026-11-14: FractalShark, Fractal Zoomer, Fractalshades, wgpu-py, projectM. Practice: small Show HN explorers only. Testing: no new method for checking box-counting dimensions, and no change found to the flash rule (not re-read this time).
+- Track: tooling
+- Sources: https://github.com/tarpetos/fractique, https://github.com/gokayfem/shader-skills, https://tympanus.net/codrops/discover/shader-skills/, https://github.com/moderngl/moderngl/blob/main/CHANGELOG.md, https://pypi.org/project/moderngl/, https://github.com/buddhi1980/mandelbulber2/releases/tag/2.35, https://github.com/Desarso/mandelbrot-webgpu, https://github.com/librosa/librosa/releases/tag/1.1.0
+- Magnitude: moderate (0.3): a comparable tool worth pointing to
+- Applied: C-20261221-34
 
 ### R-20261114-3 · 2026-11-14 · Book rules for measure and identify
 - Summary: seven books read into technique-harvest notes gave the measure/identify rules built in C-20261114-3. Falconer, *Fractal Geometry* (2nd ed.): speck removal, similarity dimension as an upper bound under overlap, never identify by D alone. Mandelbrot, *The Fractal Geometry of Nature*: lacunarity as a second number. Turcotte, *Fractals and Chaos in Geology and Geophysics*: profile and heightmap path (spectral slope, semivariogram, radial spectrum), no box counting on profiles. Rosenberg, *Fractal Dimensions of Networks*: fit range in decades, two-decade minimum, 15+ sizes over random offsets, local slopes and curvature, spiral and random-disc decoys. Feldman, *Chaos and Fractals*: coarse-box bias, Julia connectedness from the orbit of 0. Steeb, *The Nonlinear Workbook*: Kronecker grid family as exact inputs. Banerjee et al., *Fractal Patterns with MATLAB*: Katz dimension.
