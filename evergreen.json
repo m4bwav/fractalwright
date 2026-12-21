@@ -13,9 +13,9 @@
   "source": null,
   "topic": "Fractal rendering, deep zoom, colouring, measuring and audio-reactive visuals: tools, renderers and methods",
   "tier": "moderate",
-  "interval_days": 30,
-  "last_checked": "2026-11-14",
-  "next_due": "2026-12-14",
+  "interval_days": 20.0,
+  "last_checked": "2026-12-21",
+  "next_due": "2027-01-08",
   "verify_at_use": false,
   "volatile_claims": [],
   "contradiction": null,
@@ -32,12 +32,18 @@
       "m": null,
       "interval_after": 30,
       "note": "created"
+    },
+    {
+      "date": "2026-12-21",
+      "m": 0.3,
+      "interval_after": 20.0,
+      "note": "fractique renders fractals over MCP (point); shader-skills; moderngl 6 beta; Mandelbulber 2.35; search plan filled in; cost: searches 3 · fetches 30 · tool calls 8"
     }
   ],
   "counts": {
     "learnings": 0,
     "changes": 0,
-    "research": 0,
+    "research": 1,
     "tests": 1
   },
   "consolidate_every": 25,
