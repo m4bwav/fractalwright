@@ -414,6 +414,24 @@ class Video(unittest.TestCase):
                 res = json.loads(self.run_fw("flashcheck", str(src), "--fps", "12", "--json"))
                 self.assertTrue(res["pass"], (kind, src, res))
 
+    def test_hd_video_keeps_the_palette_colours(self):
+        # Read the way a player reads HD (BT.709). Measured worst channel: 2 with the BT.709 chain, 20 without it.
+        cols = np.array([(200, 40, 40), (40, 180, 60), (40, 60, 200), (230, 200, 40), (120, 120, 120)], np.uint8)
+        frames = self.dir / "patches"
+        frames.mkdir()
+        for i in range(3):
+            fw.write_png(frames / f"f_{i:05d}.png", arr=np.repeat(np.repeat(cols[None], 256, 1), 720, 0))
+        out = fw.encode_mp4(frames, 12, self.dir / "patches.mp4")
+        tags = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
+                               "stream=color_space,color_transfer,color_primaries", "-of", "csv=p=0", str(out)],
+                              capture_output=True, text=True, check=True).stdout.strip()
+        self.assertEqual(tags, "bt709,bt709,bt709")
+        raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(out), "-frames:v", "1", "-vf",
+                              "setparams=colorspace=unknown,scale=in_color_matrix=bt709:in_range=tv",
+                              "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], capture_output=True, check=True).stdout
+        got = np.frombuffer(raw, np.uint8).reshape(720, 1280, 3)[360, 128::256].astype(int)
+        self.assertLessEqual(int(np.abs(got - cols).max()), 4, got.tolist())
+
     def test_flashcheck_catches_strobe(self):
         black, white = np.zeros((9, 16, 3)), np.ones((9, 16, 3))
         res = fw.flash_check([black, white] * 12, 24)

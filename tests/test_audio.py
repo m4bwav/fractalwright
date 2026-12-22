@@ -173,6 +173,9 @@ class AudioProofs(unittest.TestCase):
         d = fw_audio.stream_durations(outs[0])
         self.assertLessEqual(abs(d["video"] - n / fps), 1 / fps, d)
         self.assertLessEqual(abs(d["audio"] - d["video"]), 1 / fps, d)
+        tag = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=color_space",
+                              "-of", "csv=p=0", str(outs[0])], capture_output=True, text=True, check=True).stdout.strip()
+        self.assertEqual(tag, "bt709")
         self.assertTrue(rec["animation"]["flash"]["check"]["pass"])
         self.assertEqual(rec["animation"]["audio"]["envelopes"], "musicwright not found; internal fallback")
         a = sorted((self.tmp / "av0_frames").glob("*.png"))
