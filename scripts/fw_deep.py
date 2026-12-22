@@ -176,6 +176,8 @@ def render_array(r, stats=None):
     """Recipe -> uint8 HxWx3 by perturbation (same colouring as fw.render_array)."""
     import fw
     r = fw.normalise(r)
+    if r["colouring"].get("method") == "de":
+        raise SystemExit("colouring method de works in float64 only: use a width of 1e-12 or more, without --deep")
     nu, inside, _ = escape_perturb(r, stats)
     rgb = fw.colour(r, nu, inside)
     ss = int(r["size"].get("supersample", 1) or 1)

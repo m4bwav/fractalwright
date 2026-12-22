@@ -95,6 +95,9 @@ escaped = n < max_iter
 ### Distance estimate (exterior)
 - Iterate dz ← 2·z·dz + 1 (dz_0 = 0) alongside z. d = |z|·log|z| / |dz| (some sources halve this, giving 0.5·|z|·log|z|/|dz|) [S20][S21].
 - Use it to shade the boundary at a fixed pixel width (thin filaments stay visible) or as a soft edge [S20].
+- In the tool: `FW render <preset> --colour de [--edge-px 1.5]`, or `"colouring": {"method": "de", "edge_px": 1.5, "edge": "#000000"}`. NumPy route, width 1e-12 or more.
+- Families with no complex derivative (burning-ship, tricorn): carry the real 2x2 Jacobian J of z_n instead of dz and use d = |z|·log|z| / |Jᵀ·z/|z||. For z^d + c the two are equal. Checked 2026-12-21: on tricorn (-1, 0) width 0.5 it is within 2% of a 260-digit calculation on all 320 sampled pixels. On burning-ship (-1.762, -0.028) width 0.08 it is within 2% on 95.7%; the rest are long orbits where float64 rounds, all far below a pixel, so the picture does not change.
+- Off the analytic families the 1/4 theorem does not hold, so read d as a first-order distance there, not as a bound.
 - Cost: one extra complex multiply-add per iteration.
 - Artefacts: dz overflows in float32 for deep or long orbits; normalise or use log space [S20].
 

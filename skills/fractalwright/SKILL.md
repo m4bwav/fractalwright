@@ -3,7 +3,7 @@ name: fractalwright
 description: "Render, animate, measure and identify fractals as reproducible recipes (PNG or mp4 plus a recipe JSON that redraws it): Mandelbrot, Julia, Burning Ship and Multibrot stills, deep zooms, zoom, morph and loop videos with a flash check, audio-reactive music videos and visualizers from a song, fractal flames, IFS, L-systems, strange attractors, fBm terrain, box-counting dimension. Use whenever the user wants a fractal image, wallpaper or video, asks 'render a Mandelbrot zoom', 'make a fractal flame', 'winamp-style visualizer for this song', 'what fractal is this picture', 'measure the fractal dimension of this coastline', or wants to redraw a fractal exactly. Also 'refresh fractalwright'. Not for general shaders (threewright), mastering music (musicwright) or pixel art (pixelwright)."
 license: MIT
 metadata:
-  version: 0.14.0
+  version: 0.15.0
 ---
 
 # fractalwright
@@ -22,7 +22,7 @@ Run the task straight away. Run `FW doctor` only when a command fails for a miss
 
 ## Step 2: render
 
-`FW render <preset or recipe.json> -o out.png [--size WxH] [--iter N] [--palette NAME] [--supersample 2]`. It writes `out.png` and `out.json`. Confirm both files exist before reporting. To change a view, edit the recipe's `view.centre` and `view.width` (decimal strings, keep every digit) and render the recipe again. `FW palette` lists palettes; `FW palette NAME -o swatch.png` shows one. Past a width of about 1e-13 float64 fails; say so instead of rendering noise ([references/03-deep-zoom.md](../../references/03-deep-zoom.md)).
+`FW render <preset or recipe.json> -o out.png [--size WxH] [--iter N] [--palette NAME] [--supersample 2] [--colour de]`. `--colour de` draws the edge at a fixed pixel width: use it when thin filaments turn to speckle. It writes `out.png` and `out.json`. Confirm both files exist before reporting. To change a view, edit the recipe's `view.centre` and `view.width` (decimal strings, keep every digit) and render the recipe again. `FW palette` lists palettes; `FW palette NAME -o swatch.png` shows one. Past a width of about 1e-13 float64 fails; say so instead of rendering noise ([references/03-deep-zoom.md](../../references/03-deep-zoom.md)).
 
 ## Step 2a: explore
 

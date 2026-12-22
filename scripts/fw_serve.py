@@ -281,6 +281,8 @@ def probe_browser():
 
 
 def browser_render(r):
+    if r["colouring"].get("method") == "de":
+        raise ValueError("colouring method de is NumPy only")
     b = Browser()
     try:
         return b.render(r)

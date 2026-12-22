@@ -18,7 +18,7 @@ import zlib
 from decimal import Decimal
 from pathlib import Path
 
-VERSION = "0.14.0"
+VERSION = "0.15.0"
 ROOT = Path(__file__).resolve().parent.parent
 
 try:
@@ -149,6 +149,17 @@ def normalise(r):
         r["params"]["power"] = 2
     if isinstance(r.get("palette"), str):
         r["palette"] = dict(PALETTES[r["palette"]])
+    c = r["colouring"]
+    if c.get("method", "smooth") not in ("smooth", "de"):
+        raise SystemExit(f"unknown colouring method {c['method']!r}; known: smooth, de")
+    if c.get("method") == "de":
+        try:
+            c["edge_px"] = float(c.get("edge_px", 1.5))
+        except (TypeError, ValueError):
+            c["edge_px"] = math.nan
+        if not 0 < c["edge_px"] < math.inf:
+            raise SystemExit("colouring edge_px must be a positive number")
+        c.setdefault("edge", c.get("inside", "#000000"))
     return r
 
 
@@ -203,8 +214,13 @@ def _grid(r):
     return X, Y, ss
 
 
-def escape_numpy(r, X, Y):
-    """Return (nu, inside) as float64 smooth counts and a bool mask."""
+def escape_numpy(r, X, Y, distance=False):
+    """Return (nu, inside) as float64 smooth counts and a bool mask; with `distance` also the exterior distance
+    estimate in plane units (0 inside).
+
+    harvestwright: beat-jacobian-de https://www.youtube.com/watch?v=HhYnPNdTqO8 tier - 2026-12-21
+    The estimate is |z| log|z| / |J^T z/|z||, with J the real 2x2 Jacobian of z_n in the pixel's position. For the
+    analytic families it equals the usual |z| log|z| / |dz|; burning-ship and tricorn have no complex derivative."""
     p = r["params"]
     f, d = r["formula"], int(p.get("power", 2))
     maxit, R2 = int(p["max_iter"]), float(p["bailout"]) ** 2
@@ -220,7 +236,25 @@ def escape_numpy(r, X, Y):
     n_out = np.full(zr.size, -1, np.int64)
     m_out = np.zeros(zr.size)
     idx = np.arange(zr.size)
+    if distance:
+        add = 0.0 if f == "julia" else 1.0  # dz_0: the pixel is z_0 for Julia, c otherwise
+        J = [np.full(zr.size, 1.0 - add), np.zeros(zr.size), np.zeros(zr.size), np.full(zr.size, 1.0 - add)]
+        de = np.zeros(zr.size)
     for n in range(maxit):
+        if distance:
+            with np.errstate(over="ignore", invalid="ignore"):
+                if f == "burning-ship":
+                    sr, si = np.where(zr < 0, -1.0, 1.0), np.where(zi < 0, -1.0, 1.0)
+                    J = [J[0] * sr, J[1] * sr, J[2] * si, J[3] * si]
+                    w = np.abs(zr) + 1j * np.abs(zi)
+                elif f == "tricorn":
+                    J = [J[0], J[1], -J[2], -J[3]]
+                    w = zr - 1j * zi
+                else:
+                    w = zr + 1j * zi
+                w = d * w ** (d - 1)
+                a, b = w.real, w.imag
+                J = [a * J[0] - b * J[2] + add, a * J[1] - b * J[3], b * J[0] + a * J[2], b * J[1] + a * J[3] + add]
         if f == "burning-ship":
             zr, zi = np.abs(zr), np.abs(zi)
         elif f == "tricorn":
@@ -236,6 +270,11 @@ def escape_numpy(r, X, Y):
             n_out[idx[esc]] = n + 1
             m_out[idx[esc]] = m[esc]
             keep = ~esc
+            if distance:
+                with np.errstate(over="ignore", invalid="ignore", divide="ignore"):
+                    g = np.hypot(J[0][esc] * zr[esc] + J[2][esc] * zi[esc], J[1][esc] * zr[esc] + J[3][esc] * zi[esc])
+                    de[idx[esc]] = np.nan_to_num(m[esc] * np.log(m[esc]) / 2 / g, nan=0.0, posinf=np.inf)  # a zero gradient is far from the set, not on it
+                J = [q[keep] for q in J]
             zr, zi, cr, ci, idx = zr[keep], zi[keep], cr[keep], ci[keep], idx[keep]
             if idx.size == 0:
                 break
@@ -243,12 +282,18 @@ def escape_numpy(r, X, Y):
     nu = np.zeros(n_out.size)
     e = ~inside
     nu[e] = n_out[e] + 1 - np.log(np.log(m_out[e]) / 2) / math.log(d)
+    if distance:
+        return nu.reshape(shape), inside.reshape(shape), de.reshape(shape)
     return nu.reshape(shape), inside.reshape(shape)
 
 
-def colour(r, nu, inside):
+def colour(r, nu, inside, de=None):
     c = r["colouring"]
     rgb = palette_rgb(r["palette"], nu * float(c.get("density", 0.02)) + float(c.get("phase", 0) or 0))
+    if de is not None:  # blend to the edge colour within edge_px output pixels of the set
+        px = float(Decimal(r["view"]["width"])) / r["size"]["w"]
+        t = np.clip(de / (px * c["edge_px"]), 0.0, 1.0)[..., None]
+        rgb = rgb * t + np.array(_hex(c["edge"])) * (1 - t)
     rgb[inside] = _hex(c.get("inside", "#000000"))
     return rgb
 
@@ -263,8 +308,10 @@ def render_array(r):
         out[m] = [int(v * 255 + 0.5) for v in _hex(r["colouring"]["filled"])]
         return out
     X, Y, ss = _grid(r)
-    nu, inside = escape_numpy(r, X, Y)
-    rgb = colour(r, nu, inside)
+    if r["colouring"].get("method") == "de":
+        rgb = colour(r, *escape_numpy(r, X, Y, distance=True))
+    else:
+        rgb = colour(r, *escape_numpy(r, X, Y))
     if ss > 1:
         h, w = r["size"]["h"], r["size"]["w"]
         rgb = rgb.reshape(h, ss, w, ss, 3).mean(axis=(1, 3))
@@ -870,6 +917,14 @@ def cmd_render(a):
         r["palette"] = dict(PALETTES[a.palette])
     if a.supersample:
         r["size"]["supersample"] = a.supersample
+    if getattr(a, "colour", None):
+        r["colouring"]["method"] = a.colour
+    if getattr(a, "edge_px", None) is not None:
+        r["colouring"]["edge_px"] = a.edge_px
+    if getattr(a, "edge_px", None) is not None and r["colouring"].get("method") != "de":
+        raise SystemExit("--edge-px needs --colour de")
+    if getattr(a, "colour", None) == "de" and (r["formula"] == "kronecker" or a.mask or a.power):
+        raise SystemExit("--colour de is for escape-time families, not kronecker")
     if a.mask or a.power:
         r["formula"] = "kronecker"
         if a.mask:
@@ -879,6 +934,16 @@ def cmd_render(a):
     r = normalise(r)
     out = Path(a.out)
     browser = getattr(a, "route", "auto") == "browser"
+    if r["colouring"].get("method") == "de":
+        if np is None:
+            print("--colour de needs NumPy", file=sys.stderr)
+            return 3
+        if a.deep or Decimal(r["view"]["width"]) < Decimal("1e-12"):
+            print("--colour de works in float64 only: width 1e-12 or more and no --deep", file=sys.stderr)
+            return 2
+        if browser:
+            print("--colour de is NumPy only; using numpy")
+            browser = False
     if browser and np is not None:
         import fw_serve
         import fw_gpudeep
@@ -1583,6 +1648,8 @@ def main(argv=None):
     s.add_argument("--iter", type=int)
     s.add_argument("--palette", choices=list(PALETTES))
     s.add_argument("--supersample", type=int)
+    s.add_argument("--colour", choices=["smooth", "de"], help="de: distance estimate, draws the set's edge at a fixed pixel width so thin filaments stay visible (NumPy route; also burning-ship and tricorn)")
+    s.add_argument("--edge-px", type=float, help="--colour de: edge width in output pixels (default 1.5)")
     s.add_argument("--mask", help=f"kronecker mask: {', '.join(KRONECKER)} or rows like 111,101,111")
     s.add_argument("--power", type=int, help="kronecker power (side = k^power)")
     s.add_argument("--deep", action="store_true", help="perturbation route (automatic below width 1e-12); with --route browser it runs on the GPU")
