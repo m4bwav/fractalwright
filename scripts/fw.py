@@ -18,7 +18,7 @@ import zlib
 from decimal import Decimal
 from pathlib import Path
 
-VERSION = "0.15.2"
+VERSION = "0.15.3"
 ROOT = Path(__file__).resolve().parent.parent
 
 try:
@@ -863,7 +863,8 @@ def cmd_doctor(a):
     def has(m):
         return importlib.util.find_spec(m) is not None
     rows = [("python", sys.version.split()[0], "required (3.9+)")]
-    rows.append(("numpy", np.__version__ if np is not None else "missing", "core: render, measure (pure Python fallback for small renders)"))
+    rows.append(("numpy", np.__version__ if np is not None else "missing", "core: render, measure (pure Python fallback for small renders)" if np is not None
+                 else "python -m pip install numpy; without it only small renders work, and most commands are left out"))
     pil = "missing"
     if has("PIL"):
         import PIL
@@ -1634,7 +1635,7 @@ def _video_args(s, default_out):
     s.add_argument("--fps", type=int, default=24)
     s.add_argument("--duration", type=float, default=4.0, help="seconds")
     s.add_argument("--ai", action=argparse.BooleanOptionalAction, default=False,
-                   help="AI styling pass (default off, Mark 2026-11-14): img2img via ComfyUI to <out>_ai.mp4; exact video always kept")
+                   help="AI styling pass (off by default): img2img via ComfyUI to <out>_ai.mp4; exact video always kept")
     import fw_ai
     fw_ai.add_args(s)
 
@@ -1734,16 +1735,23 @@ def main(argv=None):
     s.add_argument("--fps", type=float, help="frame folder fps (default 24)")
     s.add_argument("--json", action="store_true")
     s.set_defaults(fn=cmd_flashcheck)
-    import fw_extra  # book-derived commands: logistic plots, attractor-search, ifs, terrain, fif
-    fw_extra.register(sub, EXPLAIN)
-    import fw_gen  # flame, lsystem, attractor
-    fw_gen.register(sub, EXPLAIN)
-    import fw_neighbours  # reaction-diffusion, cellular automata, tilings, Kleinian limit sets
-    fw_neighbours.register(sub, EXPLAIN)
-    import fw_audio  # song -> frame-stepped video; live page at /audio on serve
-    fw_audio.register(sub)
-    import fw_3d  # 3D distance-estimator fractals, browser route only
-    fw_3d.register(sub, EXPLAIN)
+    for name, given in (
+            ("fw_extra", (sub, EXPLAIN)),  # book-derived commands: logistic plots, attractor-search, ifs, terrain, fif
+            ("fw_gen", (sub, EXPLAIN)),  # flame, lsystem, attractor
+            ("fw_neighbours", (sub, EXPLAIN)),  # reaction-diffusion, cellular automata, tilings, Kleinian limit sets
+            ("fw_audio", (sub,)),  # song -> frame-stepped video; live page at /audio on serve
+            ("fw_3d", (sub, EXPLAIN))):  # 3D distance-estimator fractals, browser route only
+        try:
+            module = importlib.import_module(name)
+        except ImportError:
+            if np is not None:
+                raise
+            continue  # without NumPy its commands are left out; doctor says what to install
+        module.register(*given)
+    argv = sys.argv[1:] if argv is None else argv
+    if np is None and argv and not argv[0].startswith("-") and argv[0] not in sub.choices:
+        print(f"{argv[0]} needs NumPy (python -m pip install numpy)", file=sys.stderr)
+        return 3
     a = ap.parse_args(argv)
     return a.fn(a)
 

@@ -2,6 +2,11 @@
 
 Every change to [skills/fractalwright/SKILL.md](skills/fractalwright/SKILL.md) and its companions, newest first, each with the reason. Reasons cite findings in [RESEARCH.md](RESEARCH.md) (`R-`), lessons in [LEARNINGS.md](LEARNINGS.md) (`L-`), and test runs in [TESTS.md](TESTS.md) (`T-`). State in `evergreen.json`. Protocol: MAINTENANCE.md.
 
+### C-20261222-38 - 2026-12-22 - `doctor` and the help answer without NumPy (0.15.3)
+- because: on a computer without NumPy every command ended in a traceback, `doctor` included, although `fw.py` guards its own import. The modules it loads for their commands did not.
+- files: scripts/fw.py, scripts/fw_ai.py, scripts/fw_audio.py, tests/test_fw.py, version fields
+- `doctor` names the install line, small renders still work in pure Python, and a command that needs NumPy says so and exits 3. Found by running `--help` and `doctor` of every tool with the installed packages hidden (`python -S -s -E`).
+
 ### C-20261222-37 - 2026-12-22 - the AI pass waits for a busy ComfyUI, and a failed browser start stays one failure (0.15.2)
 - because: L-20261222-1
 - files: scripts/fw_ai.py, scripts/comfy_queue.py (new), scripts/fw_browser.py (new), scripts/fw_serve.py, scripts/fw_3d.py, scripts/fw_gpudeep.py, tests/test_ai.py, tests/test_browser.py (new), tests/test_comfy_queue.py (new), TESTS.md, CODEMAP.md

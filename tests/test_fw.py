@@ -64,6 +64,28 @@ def koch(n=2048, level=7):
     return m
 
 
+class TestWithoutNumpy(unittest.TestCase):
+    """A machine without numpy: doctor and the help answer, and a command that needs it says so (exit 3)."""
+
+    def bare(self, *args):
+        r = subprocess.run([sys.executable, "-S", "-s", "-E", "-X", "utf8", str(ROOT / "scripts" / "fw.py"), *args],
+                           capture_output=True, text=True, encoding="utf-8", timeout=60)
+        self.assertNotIn("Traceback", r.stdout + r.stderr)
+        return r
+
+    def test_doctor_and_help_answer(self):
+        r = self.bare("doctor", "--json")
+        self.assertIn('"missing"', r.stdout)
+        self.assertEqual(self.bare("--help").returncode, 0)
+        self.assertEqual(self.bare("zoom", "--help").returncode, 0)
+
+    def test_a_command_that_needs_it_says_so(self):
+        for args in (["flame", "x"], ["identify", "x.png"], ["audio", "x"]):
+            r = self.bare(*args)
+            self.assertEqual(r.returncode, 3, args)
+            self.assertIn("NumPy", r.stderr, args)
+
+
 class Determinism(unittest.TestCase):
     def test_bare_family_alias(self):
         self.assertEqual(fw.load_recipe("mandelbrot"), fw.load_recipe("mandelbrot-full"))

@@ -14,7 +14,10 @@ import time
 import uuid
 from pathlib import Path
 
-import numpy as np
+try:
+    import numpy as np
+except ImportError:  # fw.py builds its help with this module, and doctor must answer without numpy
+    np = None
 
 import comfy_queue as cq
 

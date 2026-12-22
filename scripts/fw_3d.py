@@ -24,7 +24,7 @@ PAGE_DIR = Path(__file__).resolve().parent / "page"
 FRAG3D = PAGE_DIR / "fractal3d.frag"
 FORMULAS3D = ("mandelbulb", "mandelbox", "quatjulia", "menger", "hybrid")
 REMEDIES = ("ao", "shadow", "fog", "trap", "dof", "aa", "camera")
-# Default look (Mark's 3D gate 2026-11-14 kept all-remedies, shadow and camera renders; judge: shadow 6-0,
+# Default look (the 3D review of 2026-11-14 kept all-remedies, shadow and camera renders; judge: shadow 6-0,
 # ao 5-0-1, camera 5-0-1, fog 0-4-2). Fog, trap, dof and aa stay off unless asked.
 DEFAULT_REMEDIES = ("shadow", "ao", "camera")
 PALETTE3D = {"a": [0.5, 0.5, 0.5], "b": [0.5, 0.5, 0.5], "c": [1.0, 1.0, 1.0], "d": [0.0, 0.33, 0.67]}
@@ -397,7 +397,7 @@ def _apply_args(r, a, fresh=False):
         else:
             rem[k] = True
     if getattr(a, "pt", None) is None and fresh:
-        a.pt = DEFAULT_PT_SAMPLES  # Mark's pick 2026-11-14: path traced by default for new renders
+        a.pt = DEFAULT_PT_SAMPLES  # picked 2026-11-14: path traced by default for new renders
     if getattr(a, "pt", None) == 0:
         r.pop("pt", None)
     elif getattr(a, "pt", None):
