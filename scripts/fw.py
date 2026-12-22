@@ -18,7 +18,7 @@ import zlib
 from decimal import Decimal
 from pathlib import Path
 
-VERSION = "0.15.0"
+VERSION = "0.15.1"
 ROOT = Path(__file__).resolve().parent.parent
 
 try:
@@ -298,8 +298,9 @@ def colour(r, nu, inside, de=None):
     return rgb
 
 
-def render_array(r):
-    """Recipe -> uint8 HxWx3 (NumPy)."""
+def render_array(r, memo=None):
+    """Recipe -> uint8 HxWx3 (NumPy). memo: a dict kept between calls; a recipe that differs from the last one only in
+    colour (palette, phase, density, edge) is recoloured from the stored counts instead of iterated again."""
     r = normalise(r)
     if r["formula"] == "kronecker":
         m = kronecker_mask(r["params"]["mask"], r["params"]["power"])
@@ -307,11 +308,16 @@ def render_array(r):
         out[...] = np.array([int(v * 255 + 0.5) for v in _hex(r["colouring"]["empty"])], np.uint8)
         out[m] = [int(v * 255 + 0.5) for v in _hex(r["colouring"]["filled"])]
         return out
-    X, Y, ss = _grid(r)
-    if r["colouring"].get("method") == "de":
-        rgb = colour(r, *escape_numpy(r, X, Y, distance=True))
+    de = r["colouring"].get("method") == "de"
+    key = memo is not None and json.dumps([r["formula"], r["params"], r["view"], r["size"], de], sort_keys=True, default=str)
+    if memo is not None and memo.get("key") == key:
+        ss, field = memo["field"]
     else:
-        rgb = colour(r, *escape_numpy(r, X, Y))
+        X, Y, ss = _grid(r)
+        field = escape_numpy(r, X, Y, distance=de)
+        if memo is not None:
+            memo.update(key=key, field=(ss, field))
+    rgb = colour(r, *field)
     if ss > 1:
         h, w = r["size"]["h"], r["size"]["w"]
         rgb = rgb.reshape(h, ss, w, ss, 3).mean(axis=(1, 3))
@@ -1192,7 +1198,7 @@ def _parse_value(s):
 def sheet(base, vary, values, cols=None):
     """Render one tile per value; returns (uint8 sheet, list of (label, recipe))."""
     from PIL import Image, ImageDraw
-    tiles = []
+    tiles, memo = [], {}
     for v in values:
         r = json.loads(json.dumps(base))
         if vary == "palette":
@@ -1202,7 +1208,7 @@ def sheet(base, vary, values, cols=None):
             _set_path(r, vary, v)
             label = f"{vary}={v if not isinstance(v, list) else ','.join(v)}"
         r = normalise(r)
-        tiles.append((label, r, render_array(r)))
+        tiles.append((label, r, render_array(r, memo)))
     n = len(tiles)
     cols = cols or math.ceil(math.sqrt(n))
     rows = math.ceil(n / cols)
@@ -1315,8 +1321,10 @@ def write_video(kind, recipes, anim, out, ai=True, ai_kw=None, frame_fn=None):
     out = Path(out)
     fdir = out.with_name(out.stem + "_frames")
     fdir.mkdir(parents=True, exist_ok=True)
+    memo = {}
+    frame_fn = frame_fn or (lambda r: render_array(r, memo))
     for i, r in enumerate(recipes):
-        write_png(fdir / f"f_{i:05d}.png", arr=(frame_fn or render_array)(normalise(r)))
+        write_png(fdir / f"f_{i:05d}.png", arr=frame_fn(normalise(r)))
     encode_mp4(fdir, anim["fps"], out)
     rec = json.loads(json.dumps(normalise(recipes[0])))
     rec["animation"] = dict(anim, kind=kind, frames=len(recipes), frame_dir=fdir.name)

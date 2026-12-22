@@ -317,6 +317,7 @@ class FlashLimiter:
 class Renderer:
     def __init__(self, route, sample):
         self.route, self.b, self.note = "numpy", None, None
+        self.memo = {}  # frames that differ only in colour are not iterated again
         if route in ("auto", "browser"):
             try:
                 import fw_serve
@@ -334,7 +335,7 @@ class Renderer:
         r = fw.normalise(r)
         if self.b is not None:
             return self.b.render(r)
-        return np.asarray(fw.render_array(r), dtype=np.uint8)
+        return np.asarray(fw.render_array(r, self.memo), dtype=np.uint8)
 
     def close(self):
         if self.b is not None:

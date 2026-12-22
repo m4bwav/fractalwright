@@ -9,6 +9,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 from pathlib import Path
 
 import numpy as np
@@ -449,6 +450,47 @@ class Video(unittest.TestCase):
         from PIL import Image
         img = np.asarray(Image.open(out).convert("RGB"))
         self.assertTrue(np.array_equal(img[0:90, 160:320], tile))
+
+class Recolour(unittest.TestCase):
+    """harvestwright: gwf-x2c-mset https://github.com/gwf/x2c-mset tier - 2026-12-21"""
+    def test_colour_changes_do_not_iterate_again(self):
+        base = fw.load_recipe("mandelbrot-full")
+        base["size"].update(w=48, h=36, supersample=2)
+        for method in ("smooth", "de"):
+            rs, memo = [], {}
+            for pal, phase in (("classic", 0), ("fire", 0), ("fire", 0.4)):
+                r = json.loads(json.dumps(base))
+                r["palette"] = dict(fw.PALETTES.get(pal) or list(fw.PALETTES.values())[1])
+                r["colouring"].update(phase=phase, method=method)
+                rs.append(r)
+            real, calls = fw.escape_numpy, []
+            with mock.patch.object(fw, "escape_numpy", lambda *a, **k: calls.append(1) or real(*a, **k)):
+                got = [fw.render_array(r, memo) for r in rs]
+            self.assertEqual(len(calls), 1)
+            for r, g in zip(rs, got):
+                self.assertTrue(np.array_equal(g, fw.render_array(r)))
+            self.assertFalse(np.array_equal(got[1], got[2]))
+
+    def test_a_phase_loop_iterates_once(self):
+        base, real, calls = fw.load_recipe("burning-ship"), fw.escape_numpy, []
+        base["size"].update(w=32, h=24)
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(fw, "encode_mp4", lambda *a, **k: None), \
+                mock.patch.object(fw, "escape_numpy", lambda *a, **k: calls.append(1) or real(*a, **k)):
+            try:
+                fw.write_video("loop", fw.loop_frames(base, 5, phase=True), {"fps": 5}, Path(d) / "x.mp4", ai=False)
+            except FileNotFoundError:
+                pass  # the stubbed encoder wrote no video; the frames are done by then
+        self.assertEqual(len(calls), 1)
+
+    def test_any_other_change_does(self):
+        base, memo = fw.load_recipe("mandelbrot-full"), {}
+        base["size"].update(w=40, h=30)
+        fw.render_array(base, memo)
+        for path, v in (("params.max_iter", 7), ("view.width", "1.5"), ("view.rotation_deg", 30), ("size.supersample", 2)):
+            r = json.loads(json.dumps(base))
+            fw._set_path(r, path, v)
+            self.assertTrue(np.array_equal(fw.render_array(r, memo), fw.render_array(r)), path)
+
 
 class DistanceColour(unittest.TestCase):
     """--colour de: the Jacobian distance estimate (harvestwright: beat-jacobian-de)."""
