@@ -2,6 +2,11 @@
 
 Every change to [skills/fractalwright/SKILL.md](skills/fractalwright/SKILL.md) and its companions, newest first, each with the reason. Reasons cite findings in [RESEARCH.md](RESEARCH.md) (`R-`), lessons in [LEARNINGS.md](LEARNINGS.md) (`L-`), and test runs in [TESTS.md](TESTS.md) (`T-`). State in `evergreen.json`. Protocol: MAINTENANCE.md.
 
+### C-20261221-36 - 2026-12-21 - colour changes no longer iterate again (0.15.1)
+- because: MSet (https://github.com/gwf/x2c-mset) keeps settled palette indices, so a palette change costs nothing; `sheet --palettes` and `loop --phase` here ran the whole escape loop for every tile and frame
+- files: scripts/fw.py (`render_array` takes a memo), scripts/fw_audio.py, tests/test_fw.py
+- Output is identical. Five palettes of the burning ship at 400x300 and 1000 iterations: 0.72 s before, 0.23 s now. A 48-frame `loop --phase` at 320x240: 2.9 s before, 0.5 s now.
+
 ### C-20261221-35 - 2026-12-21 - distance-estimate colouring (0.15.0)
 - because: the reference described `de` colouring and no route drew it; a video on a Jacobian distance estimator (https://www.youtube.com/watch?v=HhYnPNdTqO8) gave the idea for the families with no complex derivative
 - files: scripts/fw.py, scripts/fw_deep.py, scripts/fw_gpudeep.py, scripts/fw_serve.py, references/02-escape-time.md, skills/fractalwright/SKILL.md, tests/test_fw.py
