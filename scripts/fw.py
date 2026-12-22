@@ -153,7 +153,10 @@ def normalise(r):
     if c.get("method", "smooth") not in ("smooth", "de"):
         raise SystemExit(f"unknown colouring method {c['method']!r}; known: smooth, de")
     if c.get("method") == "de":
-        c["edge_px"] = float(c.get("edge_px", 1.5))
+        try:
+            c["edge_px"] = float(c.get("edge_px", 1.5))
+        except (TypeError, ValueError):
+            c["edge_px"] = math.nan
         if not 0 < c["edge_px"] < math.inf:
             raise SystemExit("colouring edge_px must be a positive number")
         c.setdefault("edge", c.get("inside", "#000000"))
@@ -270,7 +273,7 @@ def escape_numpy(r, X, Y, distance=False):
             if distance:
                 with np.errstate(over="ignore", invalid="ignore", divide="ignore"):
                     g = np.hypot(J[0][esc] * zr[esc] + J[2][esc] * zi[esc], J[1][esc] * zr[esc] + J[3][esc] * zi[esc])
-                    de[idx[esc]] = np.nan_to_num(m[esc] * np.log(m[esc]) / 2 / g, nan=0.0, posinf=0.0)
+                    de[idx[esc]] = np.nan_to_num(m[esc] * np.log(m[esc]) / 2 / g, nan=0.0, posinf=np.inf)  # a zero gradient is far from the set, not on it
                 J = [q[keep] for q in J]
             zr, zi, cr, ci, idx = zr[keep], zi[keep], cr[keep], ci[keep], idx[keep]
             if idx.size == 0:
@@ -918,6 +921,10 @@ def cmd_render(a):
         r["colouring"]["method"] = a.colour
     if getattr(a, "edge_px", None) is not None:
         r["colouring"]["edge_px"] = a.edge_px
+    if getattr(a, "edge_px", None) is not None and r["colouring"].get("method") != "de":
+        raise SystemExit("--edge-px needs --colour de")
+    if getattr(a, "colour", None) == "de" and (r["formula"] == "kronecker" or a.mask or a.power):
+        raise SystemExit("--colour de is for escape-time families, not kronecker")
     if a.mask or a.power:
         r["formula"] = "kronecker"
         if a.mask:

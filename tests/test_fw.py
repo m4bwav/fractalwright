@@ -488,9 +488,17 @@ class DistanceColour(unittest.TestCase):
         near["colouring"]["method"] = "de"
         self.assertTrue(np.array_equal(fw.render_array(far), fw.render_array(near)))
 
+    def test_zero_gradient_is_far_not_near(self):
+        r = self.rec("julia", ["0", "0"], "3", n=101, method="de")
+        r["params"]["c"] = ["1", "1"]
+        X, Y, _ = fw._grid(r)
+        _, inside, de = fw.escape_numpy(r, X, Y, distance=True)
+        self.assertFalse(inside[50, 50])
+        self.assertGreater(de[50, 50], 1.0)
+
     def test_bad_values(self):
         for col in ({"method": "nope"}, {"method": "de", "edge_px": 0}, {"method": "de", "edge_px": -1},
-                    {"method": "de", "edge_px": float("nan")}):
+                    {"method": "de", "edge_px": float("nan")}, {"method": "de", "edge_px": "wide"}):
             with self.assertRaises(SystemExit):
                 self.rec("mandelbrot", ["0", "0"], "3", **col)
         import fw_deep
