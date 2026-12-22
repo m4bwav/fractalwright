@@ -1294,12 +1294,19 @@ def probe_comfy(hosts=None, timeout=2.0):
     return None
 
 
+# Ends every frames-to-H.264 encode. Without it ffmpeg converts RGB with the BT.601 matrix and writes no colour tag,
+# and players read an untagged HD file as BT.709, so saturated palette colours shift by up to 20 of 255. The tag is
+# set in the filter chain because newer ffmpeg versions let the frame's own tag win over `-color_trc`.
+RGB_TO_BT709 = ("scale=out_color_matrix=bt709:out_range=tv,format=yuv420p,"
+                "setparams=range=tv:colorspace=bt709:color_primaries=bt709:color_trc=bt709")
+
+
 def encode_mp4(frame_dir, fps, out):
     ff = shutil.which("ffmpeg")
     if not ff:
         raise SystemExit("ffmpeg not on PATH: frames written, video skipped")
     cmd = [ff, "-y", "-loglevel", "error", "-framerate", str(fps), "-i", str(Path(frame_dir) / "f_%05d.png"),
-           "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "18", "-r", str(fps), str(out)]
+           "-vf", RGB_TO_BT709, "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "18", "-r", str(fps), str(out)]
     import subprocess
     subprocess.run(cmd, check=True)
     return out

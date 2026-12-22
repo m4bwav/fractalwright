@@ -364,8 +364,9 @@ def mux(frame_dir, fps, n, song, out):
     if not ff:
         raise SystemExit("ffmpeg not on PATH: frames written, video skipped")
     subprocess.run([ff, "-y", "-loglevel", "error", "-framerate", str(fps), "-i", str(Path(frame_dir) / "f_%05d.png"),
-                    "-i", str(song), "-map", "0:v:0", "-map", "1:a:0", "-c:v", "libx264", "-pix_fmt", "yuv420p",
-                    "-crf", "18", "-r", str(fps), "-c:a", "aac", "-b:a", "192k", "-t", f"{n / fps:.6f}", str(out)],
+                    "-i", str(song), "-map", "0:v:0", "-map", "1:a:0", "-vf", _fw().RGB_TO_BT709,
+                    "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "18", "-r", str(fps),
+                    "-c:a", "aac", "-b:a", "192k", "-t", f"{n / fps:.6f}", str(out)],
                    check=True)
 
 
