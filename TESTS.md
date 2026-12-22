@@ -4,7 +4,11 @@ Test runs for [skills/fractalwright/SKILL.md](skills/fractalwright/SKILL.md). Ca
 
 A test passes on evidence (a tool call in the trace, a file, a marker, a log line), never on the transcript's claim that something was done.
 
-### T-20261204-19 � 2026-12-04 � unittest (tests/) � Windows, Python 3.11, numpy � 165/167; the same 2 test_fw.Video failures as on origin/main
+Entry shape: `### T-YYYYMMDD-n · date · harness · env · passed/total`, then one line per failing case (`id · kind · class · what the evidence showed`), then `led to:` (L-, C-, R- ids or none). Newest first. Budget 150 lines; archive older runs to `TESTS-ARCHIVE.md`.
+
+## Runs
+
+### T-20261204-19 · 2026-12-04 · unittest (tests/) · Windows, Python 3.11, numpy · 165/167; the same 2 test_fw.Video failures as on origin/main
 - tests/test_extra.py `Fill` (2 new): a walled bowl has 9 interior sinks and 0 after filling, heights only rise, outlets unchanged; seed 1 at 128 px, 50 steps: outlet share 0.0437 without fill (bar below 0.2), 1.0000 with fill (bar above 0.999), 0 sinks, max slope still at most 35.15 deg.
 - held-out: seed 7, 256 px, not used in tuning: outlet share 0.0478 before, 1.0000 after; interior sinks 456 before, 0 after.
 - led to: C-20261204-32
@@ -14,12 +18,9 @@ A test passes on evidence (a tool call in the trace, a file, a marker, a log lin
 - held-out: seed 7, 256 px, not used in tuning: cells with area > 100 0.0066 before, 0.0204 after; max slope 35.10 deg.
 - led to: C-20261203-31
 
-Entry shape: `### T-20261114-10 · 2026-11-14 · unittest (tests/) · Windows, Python 3.14.6, numpy 2.5.2, Playwright + Edge headless (ANGLE D3D11, RTX 5060 Ti) · 89/89 after rebase on audio
-- tests/test_3d.py: recipe -> JSON -> recipe and uniforms identical for 5 formulas x 2 views; composed camera in the 35-50 mm band and below the subject; unknown formula and remedy refused.
-- Mandelbulb DE lower bound (NumPy float64, same formula as the shader): 400 rays marched at fudge 1, 6 samples per step tested for set membership (24 iterations): 4 of 82,806 inside = 0.00005 (bar 0.01).
-- Determinism: each formula with every remedy at 96x64, rendered, another recipe rendered, then rendered again: identical bytes.
-- Gate: 54 renders at 768x512 in 3.44 s total GPU plus readback (0.01-0.11 s each).
-- led to: C-20261114-10
+### T-20261115-16 · 2026-11-15 · unittest (tests/) · Windows, Playwright + Edge headless · 156/156 (157/157 after rebase on 0.10.0)
+- Explorer progressive preview (320x240, it 3000, widths 1e-10 and 1e-30, pan 24x16 px and zoom x0.5): first pixel 24-42 ms (exact draw after /orbit) -> 3-6 ms (coarse preview); coarse vs exact 1.03-1.04x the block-sampling floor (bar 1.25); full-res preview vs exact mean 0.188-0.232 levels (bar 0.5), 0.23-0.28% of pixels off by > 8 levels. Two back-to-back moves abort one request and draw once.
+- led to: C-20261115-27
 
 ### T-20261114-17 · 2026-11-14 · unittest (tests/) · Windows, Python 3.14.6, numpy 2.5.2, Playwright + Edge headless (ANGLE D3D11, RTX 5060 Ti) · 135/135 in 125 s (7 new); 140/140 in 132 s after rebase on 0.4.0 (path tracing)
 - GPU deep vs CPU fw_deep, 512x512, escape-count mismatch % (largest blob), float32 -> double-float: 1e-6 3.46 (24) -> 0.09 (2); 1e-10 8.27 (26) -> 0.24 (2); 1e-20 12.68 (24) -> 0.38 (2); 1e-30 8.67 (24) -> 0.24 (2); 1e-50 11.87 (30) -> 0.37 (2); 1e-60 0 -> 0 (DEEP50 centre at 1e-60, 5000 it: CPU and GPU agree everywhere); Julia 1e-30 18.70 (84) -> 1.02 (3). Per call (orbit, upload, draw, readback): float32 0.18-0.25 s (draw 6-16 ms), df 0.24-0.30 s (draw 30-89 ms); CPU 10-55 s.
@@ -28,7 +29,7 @@ Entry shape: `### T-20261114-10 · 2026-11-14 · unittest (tests/) · Windows, P
 - Explorer: page with a 1e-30 hash draws via POST /orbit, canvas equals fw_gpudeep (mean diff 0.000); zoomAt keeps the centre to 1e-42 of the exact Decimal answer; /orbit refuses tricorn, width 1e-70 and 900000 iterations with 400.
 - led to: C-20261114-19
 
-### T-20261114-16 � 2026-11-14 � unittest (tests/) � Windows, Python 3.14.6, numpy 2.5.2, Playwright + Edge headless (ANGLE D3D11, RTX 5060 Ti) � 128/128 (9 new)
+### T-20261114-16 · 2026-11-14 · unittest (tests/) · Windows, Python 3.14.6, numpy 2.5.2, Playwright + Edge headless (ANGLE D3D11, RTX 5060 Ti) · 128/128 (9 new)
 - GPU perturbation vs CPU fw_deep (float64), 512x512, escape-count mismatches / RGB pixels off by > 8 / largest mismatch blob / mean RGB diff: 1e-6 9062 (3.5%) / 8026 / 24 / 2.5; 1e-10 29602 (11.3%) / 26312 / 21 / 8.1; 1e-20 32557 (12.4%) / 28776 / 28 / 8.9; 1e-30 22730 (8.7%) / 20123 / 24 / 6.2; 1e-50 31123 (11.9%) / 27576 / 30 / 8.4; 1e-60 31227 (11.9%) / 27583 / 31 / 8.5; Julia 1e-30 49018 (18.7%) / 44554 / 84 / 14.4. Every pixel escapes in these views (counts 1100-3900), the worst case for float32.
 - Cause check: a NumPy float32 copy of the algorithm at 1e-30 128 px differs from CPU float64 on 1493 pixels and from the GPU on 1513; GPU vs CPU 1413. So the drift is float32 rounding, not a shader error. Against direct Decimal at 24x16 1e-30: GPU 42/384 wrong, CPU 0.
 - Speed 512x512: CPU 31-136 s, GPU 0.20-0.25 s per call including orbit, upload and readback (draw 11-17 ms). Same recipe twice: identical pixels on every view.
@@ -42,21 +43,6 @@ Entry shape: `### T-20261114-10 · 2026-11-14 · unittest (tests/) · Windows, P
 - Measured: Gray-Scott at 64 px dies out (B max 2e-33 at 600 steps, the seed squares are only 3 px); 96 px keeps B max 0.375 at 1000 steps.
 - led to: C-20261114-16
 
-### T-20261114-12 · 2026-11-14 · unittest (tests/) · Windows, Python 3.14.6, numpy 2.5.2 · 104/104 (11 new in tests/test_neighbours.py)
-- Rule 90, 1023 steps: box D 1.5409, error -0.044 against log3/log2 over 2.11 decades (bar 0.06); 255 steps hold exactly 3^8 cells.
-- Apollonian gasket, circles to half a pixel: 2048 px D 1.30664 (+0.0010), 1024 px 1.30728 (+0.0016) against 1.3056867 (bar 0.01).
-- Tilings at 1024 px: verdict "not fractal" for square (spread 0.65), triangle (0.76), hex (0.70), penrose (0.79); slope drifts ~1.0 to 1.66-1.89.
-- Penrose thick:thin ratio within 0.01 of phi at 8 steps. Grandma ta = tb = 2: commutator trace -2 to 1e-9.
-- Gray-Scott: same seed identical array, other seed differs; recipe JSON redraws identical PNG bytes; 128 px 5000 steps B std 0.142/0.117/0.143 (bar > 0.05). B = 1 seeds gave NaN at 64 px: seeds now A 0.5 B 0.25.
-
-### T-YYYYMMDD-n · date · harness · env · passed/total`, then one line per failing case (`id · kind · class · what the evidence showed`), then `led to:` (L-, C-, R- ids or none). Newest first. Budget 150 lines; archive older runs to `TESTS-ARCHIVE.md`.
-
-## Runs
-
-### T-20261115-16 � 2026-11-15 � unittest (tests/) � Windows, Playwright + Edge headless � 156/156 (157/157 after rebase on 0.10.0)
-- Explorer progressive preview (320x240, it 3000, widths 1e-10 and 1e-30, pan 24x16 px and zoom x0.5): first pixel 24-42 ms (exact draw after /orbit) -> 3-6 ms (coarse preview); coarse vs exact 1.03-1.04x the block-sampling floor (bar 1.25); full-res preview vs exact mean 0.188-0.232 levels (bar 0.5), 0.23-0.28% of pixels off by > 8 levels. Two back-to-back moves abort one request and draw once.
-- led to: C-20261115-27
-
 ### T-20261114-14 · 2026-11-14 · unittest (tests/) · Windows, Python 3.14.6, numpy 2.5.2, Playwright + Edge headless · 114/114 (3 new in tests/test_3d.py)
 - Quaternion Julia DE (c = -0.2+0.6i+0.2j, 12 it, as deQJulia): 400 rays marched to DE < 1e-4; true first hit from the 64-iteration inside test sampled every 0.0005. 394/400 rays have a true hit within 0.05 past the stop; overshoot max 0.0126, p99 0.0039 (bars 0.02 and 0.006). The refs/07 3.2 formula is now checked numerically for the quaternion form.
 - Default remedies are exactly shadow, ao, camera. Hybrid evaluated at p*2.5 fits inside radius 2 (unscaled it reaches 4.74).
@@ -69,6 +55,13 @@ Entry shape: `### T-20261114-10 · 2026-11-14 · unittest (tests/) · Windows, P
 - JS flash limiter (page/audio.html limitedDraw, headless Edge): 30 Hz strobe at a simulated 60 fps for 5 s, raw 60 swings/s, shown 2 swings/s (bar 3), 145 frames held.
 - Lorenz `fw.py attractor lorenz` prints D2 with its fit range 0.01-0.1 (bar 2.05 +- 0.1).
 - led to: C-20261114-13
+
+### T-20261114-12 · 2026-11-14 · unittest (tests/) · Windows, Python 3.14.6, numpy 2.5.2 · 104/104 (11 new in tests/test_neighbours.py)
+- Rule 90, 1023 steps: box D 1.5409, error -0.044 against log3/log2 over 2.11 decades (bar 0.06); 255 steps hold exactly 3^8 cells.
+- Apollonian gasket, circles to half a pixel: 2048 px D 1.30664 (+0.0010), 1024 px 1.30728 (+0.0016) against 1.3056867 (bar 0.01).
+- Tilings at 1024 px: verdict "not fractal" for square (spread 0.65), triangle (0.76), hex (0.70), penrose (0.79); slope drifts ~1.0 to 1.66-1.89.
+- Penrose thick:thin ratio within 0.01 of phi at 8 steps. Grandma ta = tb = 2: commutator trace -2 to 1e-9.
+- Gray-Scott: same seed identical array, other seed differs; recipe JSON redraws identical PNG bytes; 128 px 5000 steps B std 0.142/0.117/0.143 (bar > 0.05). B = 1 seeds gave NaN at 64 px: seeds now A 0.5 B 0.25.
 
 ### T-20261114-11 · 2026-11-14 · unittest (tests/) + live smoke · Windows, Python 3.14.6, ComfyUI on loopback 8199 (RTX 5060 Ti) · 93/93
 - tests/test_ai.py: workflow builder (seed, denoise, cfg 1, 9 steps, wiring, no Krea or SAM 3, bad denoise refused); residual smoothing (alpha 1 = identity, constant offset kept, flicker cut on noise); no-host fallback with FW_COMFY_HOSTS=""; fake ComfyUI echo server end to end (_ai.mp4, _ai_frames, _ai.json interpreted); broken host gives status failed and keeps the exact video.
@@ -84,6 +77,13 @@ Entry shape: `### T-20261114-10 · 2026-11-14 · unittest (tests/) · Windows, P
 - worth lite: UNPROVEN (listing ~198 tokens per session, body ~1,928 per use, 0 uses in 60 days); the A/B above points to KEEP; a --heavy run would record it.
 - not covered: main-loop Skill tool firing (plugin not installed here), 3 runs per case, other OS (untested elsewhere).
 - led to: C-20261114-10, L-20261114-10
+
+### T-20261114-18 · 2026-11-14 · unittest (tests/) · Windows, Python 3.14.6, numpy 2.5.2, Playwright + Edge headless (ANGLE D3D11, RTX 5060 Ti) · 89/89 after rebase on audio
+- tests/test_3d.py: recipe -> JSON -> recipe and uniforms identical for 5 formulas x 2 views; composed camera in the 35-50 mm band and below the subject; unknown formula and remedy refused.
+- Mandelbulb DE lower bound (NumPy float64, same formula as the shader): 400 rays marched at fudge 1, 6 samples per step tested for set membership (24 iterations): 4 of 82,806 inside = 0.00005 (bar 0.01).
+- Determinism: each formula with every remedy at 96x64, rendered, another recipe rendered, then rendered again: identical bytes.
+- Gate: 54 renders at 768x512 in 3.44 s total GPU plus readback (0.01-0.11 s each).
+- led to: C-20261114-24
 
 ### T-20261114-9 · 2026-11-14 · unittest (tests/) · Windows, Python 3.14.6, numpy 2.5.2, ffmpeg, musicwright 0.1.34 mw.py · 84/84 after rebase on batch 4c (8 new in test_audio.py)
 - Sine sweep 40 Hz to 8 kHz, 4 s, 30 fps: the dominant driver steps bass to mid to treble only forward, switching at frames 48 and 104 (internal envelopes) and 47 and 102 (musicwright).

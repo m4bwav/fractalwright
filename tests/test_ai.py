@@ -2,72 +2,27 @@
 
 Run: python -m unittest discover -s tests -v
 """
-import http.server
 import json
 import os
-import re
 import sys
 import tempfile
-import threading
 import unittest
 from pathlib import Path
 
 import numpy as np
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "scripts"))
+sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "tests")]
 import fw  # noqa: E402
 import fw_ai  # noqa: E402
+from test_comfy_queue import Server, done, failed  # noqa: E402
 
 
-def fake_comfy(full=True):
-    """full=True: upload/prompt/history/view echo the uploaded PNG back. False: only /system_stats answers."""
-    store = {}
-
-    class H(http.server.BaseHTTPRequestHandler):
-        def _send(self, body, ctype="application/json", code=200):
-            self.send_response(code); self.send_header("Content-Type", ctype); self.end_headers()
-            self.wfile.write(body)
-
-        def do_GET(self):
-            if self.path.startswith("/system_stats"):
-                return self._send(b"{}")
-            if not full:
-                return self._send(b"{}", code=404)
-            if self.path.startswith("/history/"):
-                pid = self.path.rsplit("/", 1)[1]
-                img = store["prompts"][pid]
-                return self._send(json.dumps({pid: {"status": {"status_str": "success"}, "outputs": {
-                    "10": {"images": [{"filename": img, "subfolder": "", "type": "output"}]}}}}).encode())
-            if self.path.startswith("/view"):
-                name = re.search(r"filename=([^&]+)", self.path).group(1)
-                return self._send(store["files"][name], "image/png")
-            self._send(b"{}", code=404)
-
-        def do_POST(self):
-            if not full:
-                return self._send(b"{}", code=500)
-            body = self.rfile.read(int(self.headers["Content-Length"]))
-            if self.path == "/upload/image":
-                name = re.search(rb'filename="([^"]+)"', body).group(1).decode()
-                start = body.index(b"\r\n\r\n") + 4
-                end = body.index(b"\r\n--", start)
-                store.setdefault("files", {})[name] = body[start:end]
-                return self._send(json.dumps({"name": name}).encode())
-            if self.path == "/prompt":
-                g = json.loads(body)["prompt"]
-                pid = f"p{len(store.setdefault('prompts', {}))}"
-                store["prompts"][pid] = g["4"]["inputs"]["image"]
-                store.setdefault("graphs", []).append(g)
-                return self._send(json.dumps({"prompt_id": pid}).encode())
-            self._send(b"{}", code=404)
-
-        def log_message(self, *a):
-            pass
-    srv = http.server.HTTPServer(("127.0.0.1", 0), H)
-    srv.store = store
-    threading.Thread(target=srv.serve_forever, daemon=True).start()
-    return srv, f"127.0.0.1:{srv.server_address[1]}"
+def echo(**settings):
+    """A stand-in ComfyUI that hands every uploaded picture back unchanged."""
+    s = Server(pages={"system_stats": {}}, **settings)
+    s.entry = s.entry if "entry" in settings else lambda n: done(s.graphs[n]["4"]["inputs"]["image"], "10")
+    return s
 
 
 class Hosts:
@@ -135,13 +90,13 @@ class TestAiPass(unittest.TestCase):
         self.assertFalse((self.dir / "nohost_ai.mp4").exists())
         self.assertTrue((self.dir / "nohost.mp4").exists())
 
+    def render(self, name, server, **kw):
+        self.addCleanup(server.close)
+        with Hosts(server.url.split("//")[1]):
+            return fw.write_video("loop", self.recs, {"fps": 4, "duration_s": 1}, self.dir / name, **kw)
+
     def test_fake_host_applies_pass(self):
-        srv, host = fake_comfy()
-        try:
-            with Hosts(host):
-                rp, notes = fw.write_video("loop", self.recs, {"fps": 4, "duration_s": 1}, self.dir / "ai.mp4")
-        finally:
-            srv.shutdown()
+        rp, notes = self.render("ai.mp4", echo())
         rec = json.loads(rp.read_text(encoding="utf-8"))
         ap = rec["ai_pass"]
         self.assertEqual(ap["status"], "applied")
@@ -168,15 +123,9 @@ class TestAiPass(unittest.TestCase):
                 fw_ai.kw_from(ap.parse_args(["seahorse", "--ai-denoise", bad]))
 
     def test_flags_land_in_workflow_and_ai_recipe(self):
-        srv, host = fake_comfy()
-        kw = {"prompt": "stained glass", "denoise": 0.45, "seed": 99}
-        try:
-            with Hosts(host):
-                rp, notes = fw.write_video("loop", self.recs, {"fps": 4, "duration_s": 1}, self.dir / "fl.mp4",
-                                           ai_kw=kw)
-        finally:
-            srv.shutdown()
-        graphs = srv.store["graphs"]
+        srv = echo()
+        self.render("fl.mp4", srv, ai_kw={"prompt": "stained glass", "denoise": 0.45, "seed": 99})
+        graphs = srv.graphs
         self.assertEqual(len(graphs), 4)
         for g in graphs:
             self.assertEqual(g["6"]["inputs"]["text"], "stained glass")
@@ -195,14 +144,11 @@ class TestAiPass(unittest.TestCase):
         self.assertEqual(fw_ai.kw_from(a)["seed"], 5)
 
     def test_broken_host_keeps_exact(self):
-        srv, host = fake_comfy(full=False)
-        try:
-            with Hosts(host):
-                rp, notes = fw.write_video("loop", self.recs, {"fps": 4, "duration_s": 1}, self.dir / "bad.mp4")
-        finally:
-            srv.shutdown()
+        srv = echo(entry=failed(node_type="KSampler", exception_message="Allocation on device"))
+        rp, notes = self.render("bad.mp4", srv)
         rec = json.loads(rp.read_text(encoding="utf-8"))
         self.assertEqual(rec["ai_pass"]["status"], "failed")
+        self.assertIn("KSampler: Allocation on device", rec["ai_pass"]["error"])
         self.assertTrue((self.dir / "bad.mp4").exists())
         self.assertFalse((self.dir / "bad_ai.json").exists())
 

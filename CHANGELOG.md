@@ -2,6 +2,13 @@
 
 Every change to [skills/fractalwright/SKILL.md](skills/fractalwright/SKILL.md) and its companions, newest first, each with the reason. Reasons cite findings in [RESEARCH.md](RESEARCH.md) (`R-`), lessons in [LEARNINGS.md](LEARNINGS.md) (`L-`), and test runs in [TESTS.md](TESTS.md) (`T-`). State in `evergreen.json`. Protocol: MAINTENANCE.md.
 
+### C-20261222-37 - 2026-12-22 - the AI pass waits for a busy ComfyUI, and a failed browser start stays one failure (0.15.2)
+- because: L-20261222-1
+- files: scripts/fw_ai.py, scripts/comfy_queue.py (new), scripts/fw_browser.py (new), scripts/fw_serve.py, scripts/fw_3d.py, scripts/fw_gpudeep.py, tests/test_ai.py, tests/test_browser.py (new), tests/test_comfy_queue.py (new), TESTS.md, CODEMAP.md
+- One request that a loading server left unanswered used to end the whole pass, with every other frame rendered for nothing. It is asked again now, and no frame is queued twice. `FW_AI_TIMEOUT_S` counts for one frame, from the start of its render; it used to cover the whole pass, the uploads and the time behind other jobs.
+- The explorer, 3D and deep zoom pages start through one `fw_browser.Headless`; they were three copies. After a start that failed, Playwright could stay open, and every later browser route in the process then failed with "inside the asyncio loop". Now the first failure says why and closes what it opened. All three wait 60 s, up from 30 and 15: a shader took 20 s to compile on a busy GPU.
+- A failed frame names the node and its message in `ai_pass.error`. TESTS.md held one entry with bytes that are not UTF-8, inside the header line; both are repaired.
+
 ### C-20261221-36 - 2026-12-21 - colour changes no longer iterate again (0.15.1)
 - because: MSet (https://github.com/gwf/x2c-mset) keeps settled palette indices, so a palette change costs nothing; `sheet --palettes` and `loop --phase` here ran the whole escape loop for every tile and frame
 - files: scripts/fw.py (`render_array` takes a memo), scripts/fw_audio.py, tests/test_fw.py
@@ -136,8 +143,8 @@ Entry shape: `### C-YYYYMMDD-n · date · one-line summary`, then `because:` (ID
 - files: scripts/fw_ai.py (new), scripts/fw.py (`write_video`, `--ai` help), scripts/fw_audio.py (AI block), tests/test_ai.py (new), tests/test_fw.py (old stub test removed), skills/fractalwright/SKILL.md (Video), CODEMAP.md
 - Per-frame Z-Image Turbo img2img through ComfyUI at low denoise with a fixed seed, residual EMA for temporal consistency, second video and recipe marked interpreted. Exact frames kept; no host or a host error never fails the render.
 
-### C-20261114-10 · 2026-11-14 · fw.py 3d: raymarched DE fractals, look gate (Step E)
-- because: T-20261114-10, user request (Step E), references/07-3d.md sections 2-5, ai-docs/notes/2026-11-14-3d-gate.md
+### C-20261114-24 · 2026-11-14 · fw.py 3d: raymarched DE fractals, look gate (Step E)
+- because: T-20261114-18, user request (Step E), references/07-3d.md sections 2-5, ai-docs/notes/2026-11-14-3d-gate.md
 - files: scripts/fw_3d.py (new), scripts/page/fractal3d.frag (new), scripts/fw.py (`main` registers it; one doctor row), tests/test_3d.py (new), skills/fractalwright/SKILL.md (Step 2e), README.md, CODEMAP.md, ask/fractalwright-3d-gate-2026-11-14 (new)
 - Own GLSL sphere tracer (Hart 1996) with Mandelbulb p8, Mandelbox, quaternion Julia, Menger, a box-fold/bulb hybrid; remedies ao, shadow, fog, trap, dof, aa, camera as switches. Browser route only, no NumPy fallback. Blind judge: shadow, AO and the composed camera beat the baseline; fog lost; status pending Mark's gate verdict.
 

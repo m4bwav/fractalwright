@@ -11,12 +11,12 @@ import io
 import json
 import os
 import time
-import urllib.parse
-import urllib.request
 import uuid
 from pathlib import Path
 
 import numpy as np
+
+import comfy_queue as cq
 
 MODEL = {"name": "Z-Image Turbo", "unet": "z_image_turbo_bf16.safetensors", "clip": "qwen_3_4b.safetensors",
          "clip_type": "lumina2", "vae": "ae.safetensors", "licence": "Apache-2.0",
@@ -67,61 +67,25 @@ def flicker(frames):
     return float(np.mean([np.abs(frames[i + 1] - frames[i]).mean() for i in range(len(frames) - 1)]) * 255)
 
 
-def _upload(host, path):
-    boundary = uuid.uuid4().hex
-    name = f"fw_{uuid.uuid4().hex[:8]}_{Path(path).name}"
-    body = (f"--{boundary}\r\nContent-Disposition: form-data; name=\"image\"; filename=\"{name}\"\r\n"
-            f"Content-Type: image/png\r\n\r\n").encode() + Path(path).read_bytes() + \
-        f"\r\n--{boundary}\r\nContent-Disposition: form-data; name=\"overwrite\"\r\n\r\ntrue\r\n--{boundary}--\r\n".encode()
-    req = urllib.request.Request(f"http://{host}/upload/image", data=body,
-                                 headers={"Content-Type": f"multipart/form-data; boundary={boundary}"})
-    with urllib.request.urlopen(req, timeout=60) as r:
-        return json.loads(r.read())["name"]
-
-
-def _queue(host, graph):
-    req = urllib.request.Request(f"http://{host}/prompt", data=json.dumps({"prompt": graph}).encode(),
-                                 headers={"Content-Type": "application/json"})
-    with urllib.request.urlopen(req, timeout=60) as r:
-        return json.loads(r.read())["prompt_id"]
-
-
-def _wait(host, pid, deadline):
-    """Poll history; a busy GPU just means we wait in its queue (never cancel anything)."""
-    while time.time() < deadline:
-        with urllib.request.urlopen(f"http://{host}/history/{pid}", timeout=30) as r:
-            h = json.loads(r.read())
-        if pid in h:
-            st = h[pid].get("status", {})
-            if st.get("status_str") == "error":
-                raise RuntimeError(f"ComfyUI error on {pid}: {st.get('messages')}")
-            for node in h[pid].get("outputs", {}).values():
-                for im in node.get("images", []):
-                    q = urllib.parse.urlencode({"filename": im["filename"], "subfolder": im["subfolder"],
-                                                "type": im["type"]})
-                    with urllib.request.urlopen(f"http://{host}/view?{q}", timeout=60) as v:
-                        return v.read()
-        time.sleep(1.0)
-    raise TimeoutError(f"ComfyUI prompt {pid} not done before the deadline")
-
-
 def run_pass(host, frame_dir, out, fps, prompt=DEFAULT_PROMPT, seed=DEFAULT_SEED, denoise=DEFAULT_DENOISE,
              alpha=DEFAULT_SMOOTH, timeout_s=None):
     """Style every exact frame, smooth, encode <out stem>_ai.mp4. Returns the ai_pass dict."""
     from PIL import Image
     import fw
     t0 = time.time()
-    timeout_s = timeout_s or float(os.environ.get("FW_AI_TIMEOUT_S", "1800"))
-    deadline = t0 + timeout_s
+    timeout_s = timeout_s or float(os.environ.get("FW_AI_TIMEOUT_S", "1800"))  # for one frame, from its own start
+    base = "http://" + host
     frames = sorted(Path(frame_dir).glob("*.png"))
     pids = []
     for p in frames:  # queue all first so ComfyUI keeps the model loaded
-        name = _upload(host, p)
-        pids.append(_queue(host, build_workflow(name, prompt, seed, denoise)))
+        name = cq.upload(base, f"fw_{uuid.uuid4().hex[:8]}_{p.name}", p.read_bytes())
+        pids.append(cq.post(base, build_workflow(name, prompt, seed, denoise), "fractalwright"))
     exact, styled = [], []
-    for p, pid in zip(frames, pids):
+    for p, (entry, error) in zip(frames, cq.wait_each(base, pids, timeout_s, poll=1.0)):
+        if error:  # a video needs every frame
+            raise error
         e = Image.open(p).convert("RGB")
-        s = Image.open(io.BytesIO(_wait(host, pid, deadline))).convert("RGB")
+        s = Image.open(io.BytesIO(cq.fetch(base, cq.files(entry)[0]))).convert("RGB")
         if s.size != e.size:
             s = s.resize(e.size, Image.LANCZOS)
         exact.append(np.asarray(e, dtype=np.float64) / 255)

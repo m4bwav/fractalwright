@@ -3,7 +3,7 @@
 Browser tests need Playwright and system Edge (or Chrome); they skip cleanly without them.
 The DE sanity test runs the same Mandelbulb formula in NumPy (float64) and checks it as a lower bound:
 march rays by the estimate and sample the inside test along every step; points found inside the set
-before the march stops are overshoots. Measured 2026-11-14 (TESTS.md T-20261114-10): see the bar below.
+before the march stops are overshoots. Measured 2026-11-14 (TESTS.md T-20261114-18): see the bar below.
 """
 import json
 import sys
@@ -211,13 +211,10 @@ class DESanity(unittest.TestCase):
 
 def _browser():
     try:
-        import playwright  # noqa: F401
-    except ImportError:
-        return None
-    try:
         return fw_3d.Browser3D()
-    except Exception:  # noqa: BLE001
-        return None
+    except (ImportError, RuntimeError) as e:
+        raise unittest.SkipTest(f"no Playwright + Edge/Chrome: {e}")
+
 
 class MeshTests(unittest.TestCase):
     """fw.py 3d mesh: watertight single solid in millimetres, with and without scikit-image."""
@@ -315,12 +312,7 @@ class BrowserTests(unittest.TestCase):
 
     @classmethod
     def tearDownClass(cls):
-        if cls.b:
-            cls.b.close()
-
-    def setUp(self):
-        if not self.b:
-            self.skipTest("no Playwright + Edge/Chrome")
+        cls.b.close()
 
     def test_deterministic(self):
         for f in fw_3d.FORMULAS3D:

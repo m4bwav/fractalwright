@@ -16,6 +16,11 @@ Write an entry the moment a real signal happens: a user correction, the same err
 - Status: active · helpful 1 · harmful 0 · last_confirmed 2026-11-14
 -->
 
+### L-20261222-1 · 2026-12-22 · one-queue-file
+Trigger: the AI pass queued every frame and then polled ComfyUI's `/history` with a plain request in a loop. A single poll or download that a loading server did not answer in time ended the pass, and one limit covered all frames together with the time behind other jobs. Hypothesis: such a loop looks finished after the first good run; sibling plugins had the same loop with other gaps. Queue, wait, upload and download only through `scripts/comfy_queue.py`. Its copies in the sibling plugins are kept equal, and so is its test file.
+- Scope: repo:fractalwright
+- Status: active · helpful 0 · harmful 0 · last_confirmed 2026-12-22
+
 ### L-20261114-11 · 2026-11-14 · df-shader-needs-bit-fence
 Trigger: double-float GPU deltas measured no better than float32. Hypothesis: ANGLE/D3D11 rewrites (s - a) to b and contracts products into fma unless each rounded value passes through uintBitsToFloat(floatBitsToUint(x) ^ u_zero); a `* u_one` uniform is not enough. Probe each df op against NumPy before measuring the fractal. Also: deltas under ~1e-30 lose the lo half to denormal flush.
 - Scope: repo:fractalwright

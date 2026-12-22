@@ -15,9 +15,10 @@ import copy
 import json
 import math
 import sys
-import tempfile
 import time
 from pathlib import Path
+
+from fw_browser import Headless
 
 PAGE_DIR = Path(__file__).resolve().parent / "page"
 FRAG3D = PAGE_DIR / "fractal3d.frag"
@@ -254,37 +255,11 @@ def page3d_html():
     return PAGE3D.replace("/*FRAG*/", FRAG3D.read_text(encoding="utf-8"))
 
 
-class Browser3D:
-    """Headless system Edge (or Chrome) with the 3D page loaded; reuse it across many renders."""
+class Browser3D(Headless):
+    """The 3D page; reuse it across many renders."""
 
     def __init__(self):
-        import fw_serve
-        from playwright.sync_api import sync_playwright
-        self.pw = sync_playwright().start()
-        last = None
-        for ch in ("msedge", "chrome"):
-            try:
-                self.b = self.pw.chromium.launch(channel=ch, headless=True, args=fw_serve.BROWSER_ARGS)
-                self.channel = ch
-                break
-            except Exception as e:  # noqa: BLE001
-                last = e
-        else:
-            self.pw.stop()
-            raise RuntimeError(f"no msedge or chrome channel: {last}")
-        self.tmp = tempfile.TemporaryDirectory()
-        p = Path(self.tmp.name) / "fractal3d.html"
-        p.write_text(page3d_html(), encoding="utf-8")
-        self.page = self.b.new_page()
-        errors = []
-        self.page.on("pageerror", lambda e: errors.append(str(e)))
-        self.page.goto(p.as_uri())
-        try:
-            self.page.wait_for_function("window.fw3 !== undefined", timeout=60000)
-        except Exception:
-            self.close()
-            raise RuntimeError("3D shader failed: " + "; ".join(errors)[:400])
-        self.renderer = self.page.evaluate("fw3.renderer()")
+        super().__init__("3D", page3d_html(), "fw3")
 
     def render_linear(self, r):
         """Path-traced recipe -> (float32 HxWx3 linear radiance, seconds)."""
@@ -312,13 +287,6 @@ class Browser3D:
         dt = time.perf_counter() - t0
         a = np.frombuffer(raw, np.uint8).reshape(u["h"], u["w"], 4)[::-1, :, :3].copy()
         return a, dt
-
-    def close(self):
-        try:
-            self.b.close()
-        finally:
-            self.pw.stop()
-            self.tmp.cleanup()
 
 
 def to_srgb8(lin):

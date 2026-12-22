@@ -11,7 +11,6 @@ in float32). GPU_MIN_WIDTH is set at 1e-60 with margin; below it fw.py uses fw_d
 """
 import base64
 import math
-import tempfile
 from decimal import Decimal
 from pathlib import Path
 
@@ -19,6 +18,7 @@ import numpy as np
 
 import fw
 import fw_deep
+from fw_browser import Headless
 
 FRAG = Path(__file__).resolve().parent / "page" / "deep.frag"
 FRAG_DF = Path(__file__).resolve().parent / "page" / "deep_df.frag"  # double-float deltas
@@ -158,39 +158,13 @@ def uniforms(r, precision=DEFAULT_PRECISION):
             "orbit": base64.b64encode(orb.tobytes()).decode("ascii")}
 
 
-class GpuDeep:
-    """Headless Edge (or Chrome) with the deep page loaded; reuse for many frames."""
+class GpuDeep(Headless):
+    """The deep page; reuse it for many frames."""
 
     def __init__(self, precision=DEFAULT_PRECISION):
         self.precision = precision
-        from playwright.sync_api import sync_playwright
-        import fw_serve
-        self.pw = sync_playwright().start()
-        last = None
-        for ch in ("msedge", "chrome"):
-            try:
-                self.b = self.pw.chromium.launch(channel=ch, headless=True, args=fw_serve.BROWSER_ARGS)
-                self.channel = ch
-                break
-            except Exception as e:  # noqa: BLE001
-                last = e
-        else:
-            self.pw.stop()
-            raise RuntimeError(f"no msedge or chrome channel: {last}")
-        self.tmp = tempfile.TemporaryDirectory()
-        page = Path(self.tmp.name) / "deep.html"
-        page.write_text(page_html(precision), encoding="utf-8")
-        self.page = self.b.new_page()
-        errs = []
-        self.page.on("pageerror", lambda e: errs.append(str(e)))
-        self.page.goto(page.as_uri())
-        try:
-            self.page.wait_for_function("window.fwdeep !== undefined", timeout=15000)
-        except Exception:
-            self.close()
-            raise RuntimeError("deep shader page failed: " + "; ".join(errs)[:300])
-        self.renderer = self.page.evaluate("fwdeep.renderer()")
         self.last_ms = 0.0
+        super().__init__("deep zoom", page_html(precision), "fwdeep")
 
     def escape(self, r):
         """Normalised recipe -> (nu, inside, n, rebased) at supersampled size, top row first."""
@@ -217,13 +191,6 @@ class GpuDeep:
             h, w = r["size"]["h"], r["size"]["w"]
             rgb = rgb.reshape(h, ss, w, ss, 3).mean(axis=(1, 3))
         return np.clip(rgb * 255.0 + 0.5, 0, 255).astype(np.uint8)
-
-    def close(self):
-        try:
-            self.b.close()
-        finally:
-            self.pw.stop()
-            self.tmp.cleanup()
 
 
 def render_array(r, stats=None, precision=DEFAULT_PRECISION):
