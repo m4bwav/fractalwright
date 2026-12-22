@@ -54,9 +54,7 @@
     "cases": 13,
     "passed": 12,
     "failed": 1,
-    "failing": [
-      "trigger-visualizer"
-    ],
+    "failing": [],
     "last_failure": {
       "date": "2026-11-14",
       "note": "routing proxy + action/outcome with baseline; visualizer undertrigger fixed by description, rerun pass"
