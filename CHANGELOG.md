@@ -2,6 +2,11 @@
 
 Every change to [skills/fractalwright/SKILL.md](skills/fractalwright/SKILL.md) and its companions, newest first, each with the reason. Reasons cite findings in [RESEARCH.md](RESEARCH.md) (`R-`), lessons in [LEARNINGS.md](LEARNINGS.md) (`L-`), and test runs in [TESTS.md](TESTS.md) (`T-`). State in `evergreen.json`. Protocol: MAINTENANCE.md.
 
+### C-20261221-35 - 2026-12-21 - distance-estimate colouring (0.15.0)
+- because: the reference described `de` colouring and no route drew it; a video on a Jacobian distance estimator (https://www.youtube.com/watch?v=HhYnPNdTqO8) gave the idea for the families with no complex derivative
+- files: scripts/fw.py, scripts/fw_deep.py, scripts/fw_gpudeep.py, scripts/fw_serve.py, references/02-escape-time.md, skills/fractalwright/SKILL.md, tests/test_fw.py
+- `fw.py render --colour de --edge-px N` draws the edge of the set at a fixed pixel width, for mandelbrot, julia, multibrot, burning-ship and tricorn. Burning-ship antennas (300 px view): 87.3% of the pixels that hold a set point were drawn in the set's colour before, 100% now. An unknown colouring method is now an error; it used to render as smooth.
+
 ### C-20261221-34 - 2026-12-21 - research refresh: new neighbours and tool versions
 - because: R-20261221-1
 - files: references/11-tools-prior-art.md (sections 1, 2 and 4), references/03-deep-zoom.md (section 5), RESEARCH.md (Open questions, Search plan)

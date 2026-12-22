@@ -450,6 +450,53 @@ class Video(unittest.TestCase):
         img = np.asarray(Image.open(out).convert("RGB"))
         self.assertTrue(np.array_equal(img[0:90, 160:320], tile))
 
+class DistanceColour(unittest.TestCase):
+    """--colour de: the Jacobian distance estimate (harvestwright: beat-jacobian-de)."""
+
+    def rec(self, formula, centre, width, n=60, **col):
+        r = fw.default_recipe()
+        r.update(formula=formula, view={"centre": centre, "width": width, "rotation_deg": 0},
+                 size={"w": n, "h": n, "supersample": 1})
+        r["params"]["max_iter"] = 200
+        r["colouring"].update(col)
+        return fw.normalise(r)
+
+    def test_matches_finite_differences(self):
+        import numpy as np
+        for formula, centre, width in (("mandelbrot", ["-0.745", "0.1"], "0.05"), ("julia", ["0", "0"], "2"),
+                                       ("burning-ship", ["-1.755", "0.03"], "0.1"), ("tricorn", ["-1", "0"], "0.5")):
+            r = self.rec(formula, centre, width)
+            X, Y, _ = fw._grid(r)
+            _, inside, de = fw.escape_numpy(r, X, Y, distance=True)
+            h = float(width) / 60 * 1e-4
+            f = lambda dx, dy: fw.escape_numpy(r, X + dx, Y + dy)[0]
+            d = lambda a, b: (lambda q: q - np.round(q))(a - b) / (2 * h)
+            g = np.hypot(d(f(h, 0), f(-h, 0)), d(f(0, h), f(0, -h)))
+            ok = ~inside & (g > 0) & (de > float(width) / 60 * 0.02)
+            self.assertGreater(ok.sum(), 500, formula)
+            q = de[ok] * math.log(2) * g[ok]
+            self.assertGreater((abs(q - 1) < 0.02).mean(), 0.98, formula)
+            self.assertTrue((de[inside] == 0).all())
+
+    def test_render_draws_edges_and_leaves_smooth_alone(self):
+        import numpy as np
+        a = fw.render_array(self.rec("burning-ship", ["-1.755", "0.03"], "0.1"))
+        b = fw.render_array(self.rec("burning-ship", ["-1.755", "0.03"], "0.1", method="de"))
+        self.assertGreater((b.max(axis=2) < 40).sum(), (a.max(axis=2) < 40).sum())
+        far = self.rec("mandelbrot", ["3", "3"], "0.1")
+        near = json.loads(json.dumps(far))
+        near["colouring"]["method"] = "de"
+        self.assertTrue(np.array_equal(fw.render_array(far), fw.render_array(near)))
+
+    def test_bad_values(self):
+        for col in ({"method": "nope"}, {"method": "de", "edge_px": 0}, {"method": "de", "edge_px": -1},
+                    {"method": "de", "edge_px": float("nan")}):
+            with self.assertRaises(SystemExit):
+                self.rec("mandelbrot", ["0", "0"], "3", **col)
+        import fw_deep
+        with self.assertRaises(SystemExit):
+            fw_deep.render_array(self.rec("mandelbrot", ["0", "0"], "3", method="de"))
+
 
 if __name__ == "__main__":
     unittest.main()

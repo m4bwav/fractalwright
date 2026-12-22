@@ -227,6 +227,8 @@ class GpuDeep:
 
 
 def render_array(r, stats=None, precision=DEFAULT_PRECISION):
+    if r["colouring"].get("method") == "de":
+        raise ValueError("colouring method de is NumPy only")
     g = GpuDeep(precision)
     try:
         return g.render(r, stats)
