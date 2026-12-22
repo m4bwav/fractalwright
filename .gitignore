@@ -4,3 +4,5 @@ bench/.venv/
 bench/out/
 .pytest_cache/
 ai-docs/books/local-paths.md
+# question pages hold local paths and one person's answers
+/ask/
