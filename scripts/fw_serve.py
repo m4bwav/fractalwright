@@ -16,6 +16,7 @@ from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
 import fw
+from fw_browser import BROWSER_ARGS, Headless  # noqa: F401  (tests take BROWSER_ARGS from here)
 
 PAGE_DIR = Path(__file__).resolve().parent / "page"
 FRAG = PAGE_DIR / "fractal.frag"
@@ -219,33 +220,11 @@ def audio_page_html():
 
 
 # ---------------------------------------------------------------- browser route
-BROWSER_ARGS = ["--use-angle=d3d11", "--enable-gpu", "--ignore-gpu-blocklist"]
-
-
-class Browser:
-    """Headless system Edge (or Chrome) through Playwright with the explorer page loaded."""
+class Browser(Headless):
+    """The explorer page."""
 
     def __init__(self):
-        from playwright.sync_api import sync_playwright
-        self.pw = sync_playwright().start()
-        last = None
-        for ch in ("msedge", "chrome"):
-            try:
-                self.b = self.pw.chromium.launch(channel=ch, headless=True, args=BROWSER_ARGS)
-                self.channel = ch
-                break
-            except Exception as e:  # noqa: BLE001
-                last = e
-        else:
-            self.pw.stop()
-            raise RuntimeError(f"no msedge or chrome channel: {last}")
-        self.tmp = tempfile.TemporaryDirectory()
-        p = Path(self.tmp.name) / "explorer.html"
-        p.write_text(page_html(), encoding="utf-8")
-        self.page = self.b.new_page()
-        self.page.goto(p.as_uri() + "#f=mandelbrot&cx=-0.75&cy=0&w=3.5&sz=64x48")
-        self.page.wait_for_function("window.fw !== undefined")
-        self.renderer = self.page.evaluate("fw.renderer()")
+        super().__init__("explorer", page_html(), "fw", "#f=mandelbrot&cx=-0.75&cy=0&w=3.5&sz=64x48")
 
     def render(self, r):
         """Normalised recipe -> uint8 HxWx3 (top row first)."""
@@ -258,11 +237,6 @@ class Browser:
         if ss > 1:
             a = a.reshape(r["size"]["h"], ss, r["size"]["w"], ss, 3).mean(axis=(1, 3))
         return np.clip(a + 0.5, 0, 255).astype(np.uint8) if ss > 1 else a.astype(np.uint8)
-
-    def close(self):
-        self.b.close()
-        self.pw.stop()
-        self.tmp.cleanup()
 
 
 def probe_browser():
