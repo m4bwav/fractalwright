@@ -62,6 +62,7 @@ Entry shape: `### T-YYYYMMDD-n · date · harness · env · passed/total`, then 
 - Tilings at 1024 px: verdict "not fractal" for square (spread 0.65), triangle (0.76), hex (0.70), penrose (0.79); slope drifts ~1.0 to 1.66-1.89.
 - Penrose thick:thin ratio within 0.01 of phi at 8 steps. Grandma ta = tb = 2: commutator trace -2 to 1e-9.
 - Gray-Scott: same seed identical array, other seed differs; recipe JSON redraws identical PNG bytes; 128 px 5000 steps B std 0.142/0.117/0.143 (bar > 0.05). B = 1 seeds gave NaN at 64 px: seeds now A 0.5 B 0.25.
+- led to: C-20261114-12
 
 ### T-20261114-11 · 2026-11-14 · unittest (tests/) + live smoke · Windows, Python 3.14.6, ComfyUI on loopback 8199 (RTX 5060 Ti) · 93/93
 - tests/test_ai.py: workflow builder (seed, denoise, cfg 1, 9 steps, wiring, no Krea or SAM 3, bad denoise refused); residual smoothing (alpha 1 = identity, constant offset kept, flicker cut on noise); no-host fallback with FW_COMFY_HOSTS=""; fake ComfyUI echo server end to end (_ai.mp4, _ai_frames, _ai.json interpreted); broken host gives status failed and keeps the exact video.
@@ -92,6 +93,7 @@ Entry shape: `### T-YYYYMMDD-n · date · harness · env · passed/total`, then 
 - Flash: white-noise bursts at 10 Hz, intensity 1.0, julia-pulse 64x36: 1 swing/s (the mapping alone stays under). Black/white frame strobe: 30 swings/s raw, 2 after the limiter (28 of 60 frames damped; bar 3).
 - A/V: 1.5 s song at 12 fps gives 18 frames; video and audio streams within one frame of 18/12 s (3 s clip: 3.000 and 3.000). Two runs wrote byte-identical PNG frames.
 - Live page: served on loopback at /audio with the analyser, smoothing 0, raw microphone constraints and the limiter; its mapping constants match fw_audio.py. The JS limiter itself is not run in a browser by the tests.
+- led to: C-20261114-9
 ### T-20261114-8 · 2026-11-14 · unittest (tests/) · Windows, Python 3.14.6, numpy 2.5.2 · 76/76 (13 new in test_gen.py)
 - Flame: same seed gives identical pixels (64x64, supersample 2), seed 4 differs. Sierpinski flame (3 linear xforms, 3M points, 1024 px): D - log3/log2 = -0.021 (bar 0.05). All 12 variations stay finite. Recipe JSON redraws byte-identical PNG. Random search seed 0, 12 tries: best score 0.312, coverage 0.39, 0.3 s.
 - L-system: Koch n 7 at 2048 px D - log4/log3 = -0.022 (n 6: -0.033; bar 0.05). Hilbert order 2-6 visits all 4^n cells once, span 2^n - 1.
@@ -105,6 +107,7 @@ Entry shape: `### T-YYYYMMDD-n · date · harness · env · passed/total`, then 
 - FIF: d = 0 equals the line join (error 0); passes through all points (1e-12); semivariogram D vs 1 + log(sum|d|)/log 4: 1.524/1.5, 1.604/1.632, 1.374/1.339, 1.745/1.743 (bar 0.05).
 - Mariani-Silver (not shipped): 800x600, max_iter 200-5000, full Mandelbrot and a rotated view differ by 0-10 pixels (slow-escaping pixels inside rectangles whose border never escaped); seahorse, two Julias and multibrot-3 identical. Speed x2.4-3.0 on interior-heavy views, x0.25-0.77 on views with little interior.
 - Multi-scroll sine-Chua (not shipped): recalled parameters (alpha 10.814, beta 14, a 1.3, b 0.11) diverged at c = 1 and 3 and gave one broad lobe at c = 2.
+- led to: C-20261114-7
 
 ### T-20261114-6 · 2026-11-14 · unittest (tests/) · Windows, Python 3.14.6, numpy 2.5.2, Playwright + Edge headless (ANGLE D3D11, RTX 5060 Ti) · 51/51
 - Browser route vs NumPy, 320x240 full views, 300 iterations, mean abs diff per channel: mandelbrot 0.144, julia 0.023, tricorn 0.052, multibrot-3 0.148 (bar 1.0); burning ship 2.726 (bar 3.0), because NumPy itself run in float32 differs from float64 by 2.628 on the same view (abs folds amplify rounding).
@@ -116,6 +119,7 @@ Entry shape: `### T-YYYYMMDD-n · date · harness · env · passed/total`, then 
 - Deep zoom (fw_deep.py, perturbation with rebasing, Decimal reference orbit): width 1e-6 at 96x64, 2000 iterations, mean diff 0.405 vs plain NumPy (bar 1.0). Width 1e-20 and 1e-30 at 24x16, 3000 iterations: 384/384 pixels give the same iteration count as direct Decimal iteration (bar 99%, no wrong blob over 4 px); counts 1164-1978 and 2078-2815.
 - Timings: perturbation 0.03 s (1e-20) and 0.04 s (1e-30) for 384 px; direct Decimal 0.44 s and 0.74 s. At 1e-6, 96x64: plain 0.03 s, perturbation 0.13 s.
 - Rebasing counter: at both deep views the reference orbit escapes early (1358 and 2191 iterations), so every pixel rebases at least once (384 and 374 pixels, 3316 and 2339 rebases) and counts still match exactly.
+- led to: C-20261114-5
 ### T-20261114-4 · 2026-11-14 · unittest (tests/test_fw.py) · Windows, Python 3.14.6, numpy 2.5.2, ffmpeg on PATH · 37/37
 - Video at 160x90, max_iter 200, 12 frames at 12 fps. Same recipe twice: 12/12 frame hashes identical. Loop seam (julia c circle r 0.02 + palette phase): last-to-first mean abs diff 34.35 vs median neighbour diff 35.99, ratio 0.954 (bar 1.25). Zoom 3.5 -> 0.01 over 12 frames: width ratio spread 4.4e-16 (bar 1e-9). ffprobe: zoom, loop and morph mp4 each 12 frames at 12.0 fps.
 - flashcheck on the test outputs: zoom 1, loop 2, morph 1 swings per second (limit 3), mp4 and frame folder both pass; a black/white strobe decoy fails. Sheet tile 2 pixel-identical to its sidecar recipe re-rendered. AI hook: a local stub server on /system_stats gives ai_pass pending-not-implemented; no host gives the exact video with a note. Suite runtime 57 s.
