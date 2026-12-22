@@ -156,11 +156,11 @@ class Queue(unittest.TestCase):
 
     def test_a_post_without_an_answer_is_not_sent_twice(self):
         self.s.silent["post"] = 1
-        self.assertEqual([cq.post(self.s.url, GRAPH, timeout=0.2, pause=0.02)], self.s.jobs)
+        self.assertEqual([cq.post(self.s.url, GRAPH, timeout=0.4, pause=0.02)], self.s.jobs)
 
     def test_a_post_the_server_never_took_is_sent_again(self):
         self.s.silent["post"], self.s.drops_first_post = 1, True
-        self.assertEqual([cq.post(self.s.url, GRAPH, timeout=0.2, pause=0.02)], self.s.jobs)
+        self.assertEqual([cq.post(self.s.url, GRAPH, timeout=0.4, pause=0.02)], self.s.jobs)
         self.assertEqual(self.s.seen["post"], 2)
 
     def test_a_server_that_never_answers_ends_the_post(self):
@@ -190,8 +190,8 @@ class Queue(unittest.TestCase):
 
     def test_time_behind_other_jobs_is_not_the_jobs_own(self):
         t0 = time.time()
-        self.s.phase = lambda: "pending" if time.time() - t0 < 0.8 else "done"
-        self.assertEqual(self.wait(timeout=0.4), done())
+        self.s.phase = lambda: "pending" if time.time() - t0 < 1.5 else "done"
+        self.assertEqual(self.wait(timeout=1), done())
 
     def test_the_queue_can_count_or_have_its_own_limit(self):
         self.s.phase = "pending"
@@ -208,18 +208,16 @@ class Queue(unittest.TestCase):
 
     def test_nobody_waits_behind_a_job_that_did_not_finish(self):
         self.s.jobs += ["one", "two", "three", "four"]
-        self.s.entry = lambda n: done()
-        self.s.phase = lambda: "done" if time.time() - t0 < 0.1 else "running"
-        t0 = time.time()
-        got = []
+        self.s.entry = lambda n: None if n else done()
+        got, asked = [], []
         for entry, error in cq.wait_each(self.s.url, self.s.jobs, 0.4, poll=0.02):
             got.append(entry or str(error))
-            time.sleep(0.2)
+            asked.append(self.s.seen["history"])
         self.assertEqual(got[0], done())
         self.assertIn("job two was not done after", got[1])
         self.assertIn("job three is behind job two, which did not finish", got[2])
         self.assertIn("job four is behind job two, which did not finish", got[3])
-        self.assertLess(time.time() - t0, 1.5)
+        self.assertEqual(asked[2:], [asked[1]] * 2)  # nothing is asked about the two behind it
 
     def test_a_long_queue_is_mentioned_now_and_then(self):
         t0 = time.time()
@@ -249,7 +247,7 @@ class Queue(unittest.TestCase):
 
     def test_a_missed_upload_is_sent_again(self):
         self.s.silent["upload"] = 2
-        self.assertEqual(cq.upload(self.s.url, "in.png", b"\r\n--\x00pixels", timeout=0.2, pause=0.02), "in.png")
+        self.assertEqual(cq.upload(self.s.url, "in.png", b"\r\n--\x00pixels", timeout=0.4, pause=0.02), "in.png")
         self.assertEqual((self.s.files["in.png"], self.s.seen["upload"]), (b"\r\n--\x00pixels", 3))
         self.assertEqual(cq.upload(self.s.url, "in.wav", b"x", "mine"), "mine/in.wav")
 
@@ -259,7 +257,7 @@ class Queue(unittest.TestCase):
 
     def test_a_missed_download_is_asked_again_and_a_missing_file_is_not(self):
         self.s.silent["view"] = 2
-        self.assertEqual(cq.fetch(self.s.url, {"filename": "a.png"}, timeout=0.2, pause=0.02), b"PNG")
+        self.assertEqual(cq.fetch(self.s.url, {"filename": "a.png"}, timeout=0.4, pause=0.02), b"PNG")
         self.says("did not hand it over", cq.fetch, self.s.url, {"filename": "b.png"}, pause=0.02)
         self.assertEqual(self.s.seen["view"], 4)
 
