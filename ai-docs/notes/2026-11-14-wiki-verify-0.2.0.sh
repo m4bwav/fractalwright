@@ -1,6 +1,6 @@
 # fractalwright wiki verification, 0.2.0. Run from an empty folder; FW points at the clone's fw.py.
 export FW_COMFY_HOSTS=""
-FW="python ${FW_REPO:-D:/m4bwa/Claude/Projects/Ai/fractalwright}/scripts/fw.py"
+FW="python ${FW_REPO:-.}/scripts/fw.py"
 c(){ echo "== $*"; $FW "$@" 2>&1; echo "exit: $?"; }
 python -c "import numpy as n,wave;r=22050;t=n.arange(r*2)/r;s=(0.4*n.sin(2*n.pi*55*t)*(1+n.sign(n.sin(2*n.pi*2*t)))/2*32767).astype('<i2');w=wave.open('song.wav','wb');w.setnchannels(1);w.setsampwidth(2);w.setframerate(r);w.writeframes(s.tobytes())"
 c --version

@@ -1,6 +1,6 @@
 # fractalwright: the fractal plugin continue prompt
 
-Work from `D:\m4bwa\Claude\Projects\Ai\fractalwright`. The name is a working name; changing it is a small ruling, decide and flag it in the log.
+Work from the repository root. The name is a working name; changing it is a small ruling, decide and flag it in the log.
 
 ## Goal
 
@@ -24,7 +24,7 @@ The work ends when all five outputs pass their evals, the plugin is released and
    - the `evergreen-new` skill and one sibling's layout (`Ai/sfxwright` or `Ai/musicwright`) for the house shape: hub SKILL.md, one stdlib-first script, references loaded on demand, LEARNINGS, evals with a baseline, `harvest.json`, README banner, SECURITY.md, wiki;
    - the "Fractal plugin" entry in `Ai/plugin-backlog/new-plugins.md`;
    - the plugins this one calls and must not duplicate: comfyui-gen (GPU hosts, video models), threewright (threewright-shaders, threewright-video, threewright-web), musicwright (`mw.py` audio measures), cinewright-finish (encode and delivery), artwright-judge (blind pair ranking), polywright and polywright-print (meshes), askwright (decision pages), everscout (beats), readwright (books).
-3. Standing rules are not repeated here. Their sources: `C:/Users/m4bwa/.claude/CLAUDE.md` (pull requests, merging, releases, attribution, worktrees, file links, wrap-up), the chainwright SKILL.md, and the memory index (package size budget, local servers over Artifacts, estimates in agent time, small rulings, tests always allowed, the model download floor, Krea 2 provenance, kill by PID only, queue on a busy GPU, README banner).
+3. Standing rules are not repeated here. Their sources: `~/.claude/CLAUDE.md` (pull requests, merging, releases, attribution, worktrees, file links, wrap-up), the chainwright SKILL.md, and the memory index (package size budget, local servers over Artifacts, estimates in agent time, small rulings, tests always allowed, the model download floor, Krea 2 provenance, kill by PID only, queue on a busy GPU, README banner).
 
 ## 2. Read answers
 
@@ -117,4 +117,4 @@ If HANDOFF.md says `Status: finished`, or nothing can move without Mark, say wha
 
 ## 6. Hand over
 
-Run the wrap-up (evergreen-wrapup, if installed; a failure is reported and never blocks), update `ai-docs/log.md` and `ai-docs/HANDOFF.md`, and only then print the start command: `Execute D:/m4bwa/Claude/Projects/Ai/fractalwright/ai-docs/plans/fractalwright-continue-prompt.md`, with the folder to start in (`D:/m4bwa/Claude/Projects/Ai`). State goes in HANDOFF.md, never in this file.
+Run the wrap-up (evergreen-wrapup, if installed; a failure is reported and never blocks), update `ai-docs/log.md` and `ai-docs/HANDOFF.md`, and only then print the start command: `Execute ai-docs/plans/fractalwright-continue-prompt.md`, with the folder to start in (the folder that holds this clone). State goes in HANDOFF.md, never in this file.

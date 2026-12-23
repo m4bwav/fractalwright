@@ -134,7 +134,7 @@ At 30 fps the shortest flash pair is 2 frames (15 flashes/s possible), so any pe
 
 ## 7. musicwright hand-over
 
-Read in D:/m4bwa/Claude/Projects/Ai/musicwright/skills/musicwright/scripts/mw.py (2026-11-14):
+Read in ../musicwright/skills/musicwright/scripts/mw.py (2026-11-14):
 - `measure`: integrated loudness (LUFS), sample and true peak, LRA via ffmpeg ebur128.
 - `sheet`: spectrogram + waveform PNGs (ffmpeg showspectrumpic, log frequency).
 - `pulse` (stdlib): onsets from an envelope, inter-onset spread, autocorrelation tempo, grid fit, "is there a beat".
