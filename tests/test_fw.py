@@ -5,6 +5,7 @@ these numbers with headroom, see ai-docs/log.md (2026-11-14 Step D).
 """
 import json
 import math
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -84,6 +85,45 @@ class TestWithoutNumpy(unittest.TestCase):
             r = self.bare(*args)
             self.assertEqual(r.returncode, 3, args)
             self.assertIn("NumPy", r.stderr, args)
+
+
+class TestWithoutPillow(unittest.TestCase):
+    """doctor calls Pillow optional: a video needs none, and a command that does says so (exit 3)."""
+
+    def run_without(self, *args):
+        code = (f"import runpy, sys; sys.modules['PIL'] = None; sys.argv = ['fw.py', *{list(args)!r}]; "
+                f"sys.path.insert(0, {str(ROOT / 'scripts')!r}); runpy.run_path({str(ROOT / 'scripts' / 'fw.py')!r}, run_name='__main__')")
+        r = subprocess.run([sys.executable, "-X", "utf8", "-c", code], capture_output=True, text=True, encoding="utf-8", timeout=120)
+        self.assertNotIn("Traceback", r.stdout + r.stderr)
+        return r
+
+    def test_own_frames_are_read_back(self):
+        a = np.random.default_rng(5).integers(0, 256, (7, 11, 3), dtype=np.uint8)
+        with tempfile.TemporaryDirectory() as d:
+            self.assertTrue((fw.read_png(fw.write_png(Path(d) / "a.png", a)) == a).all())
+
+    @unittest.skipUnless(shutil.which("ffmpeg"), "ffmpeg missing")
+    def test_a_video_needs_no_pillow(self):
+        with tempfile.TemporaryDirectory() as d:
+            r = self.run_without("loop", "julia-rabbit", "--circle", "-0.123,0.745,0.02", "--phase", "--size", "64x36", "--iter", "40",
+                                 "--fps", "4", "--duration", "1", "-o", str(Path(d) / "a.mp4"))
+            self.assertIn(r.returncode, (0, 4), r.stderr)  # 4: flashcheck answered, and says no
+            self.assertIn("4 frames", r.stdout)
+
+    def test_a_command_that_needs_it_says_so(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = fw.write_png(Path(d) / "a.png", np.zeros((8, 8, 3), np.uint8))
+            r = self.run_without("identify", str(p))
+        self.assertEqual(r.returncode, 3)
+        self.assertIn("identify needs Pillow", r.stderr)
+
+
+class TestOptionValues(unittest.TestCase):
+    def test_a_value_may_start_with_a_minus(self):
+        """`--circle -0.123,0.745,0.02` stands in the README; Python before 3.14 asked for an equals sign."""
+        p = fw._Parser()
+        p.add_subparsers(dest="cmd").add_parser("loop").add_argument("--circle")
+        self.assertEqual(p.parse_args(["loop", "--circle", "-0.1,0.7,0.02"]).circle, "-0.1,0.7,0.02")
 
 
 class Determinism(unittest.TestCase):
