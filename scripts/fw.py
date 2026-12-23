@@ -19,7 +19,7 @@ import zlib
 from decimal import Decimal
 from pathlib import Path
 
-VERSION = "0.15.4"
+VERSION = "0.15.5"
 ROOT = Path(__file__).resolve().parent.parent
 
 try:
@@ -1325,7 +1325,7 @@ def encode_mp4(frame_dir, fps, out):
     cmd = [ff, "-y", "-loglevel", "error", "-framerate", str(fps), "-i", str(Path(frame_dir) / "f_%05d.png"),
            "-vf", RGB_TO_BT709, "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "18", "-r", str(fps), str(out)]
     import subprocess
-    subprocess.run(cmd, check=True)
+    subprocess.run(cmd, check=True, stdin=subprocess.DEVNULL)
     return out
 
 
@@ -1333,7 +1333,7 @@ def probe_video(path):
     import subprocess
     out = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-count_frames",
                           "-show_entries", "stream=nb_read_frames,r_frame_rate,width,height",
-                          "-of", "json", str(path)], capture_output=True, text=True, check=True)
+                          "-of", "json", str(path)], capture_output=True, text=True, check=True, stdin=subprocess.DEVNULL)
     s = json.loads(out.stdout)["streams"][0]
     num, den = s["r_frame_rate"].split("/")
     return {"frames": int(s["nb_read_frames"]), "fps": int(num) / int(den), "w": s["width"], "h": s["height"]}
@@ -1377,7 +1377,7 @@ def read_frames(src):
     import subprocess
     info = probe_video(src)
     raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(src), "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
-                         capture_output=True, check=True).stdout
+                         capture_output=True, check=True, stdin=subprocess.DEVNULL).stdout
     w, h = info["w"], info["h"]
     arr = np.frombuffer(raw, np.uint8).reshape(-1, h, w, 3).astype(np.float64) / 255
     return list(arr), info["fps"]

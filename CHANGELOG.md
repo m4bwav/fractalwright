@@ -2,6 +2,10 @@
 
 Every change to [skills/fractalwright/SKILL.md](skills/fractalwright/SKILL.md) and its companions, newest first, each with the reason. Reasons cite findings in [RESEARCH.md](RESEARCH.md) (`R-`), lessons in [LEARNINGS.md](LEARNINGS.md) (`L-`), and test runs in [TESTS.md](TESTS.md) (`T-`). State in `evergreen.json`. Protocol: MAINTENANCE.md.
 
+### C-20261223-1 - 2026-12-23 - a caller's list stays whole: ffmpeg gets no standard input (0.15.5)
+- because: ffmpeg reads key presses from the input it inherits. In a shell loop such as `while read f; do ... "$f"; done` it took file names out of the list (of five names two were left), and a `q` in there ended a file early with exit code 0; 708 of 1,200 seconds of a song and 373 of 1,000 frames were read.
+- files: scripts/fw.py, scripts/fw_audio.py, tests/test_child_stdin.py, version fields
+
 ### C-20261222-40 - 2026-12-22 - values that start with a minus, and videos without Pillow (0.15.4)
 - because: Python before 3.14 refused `loop --circle -0.123,0.745,0.02`, a command of the README, and `zoom --to-centre -0.75,0.1`: argparse took anything after a minus for an option unless it was a plain number. And `zoom`, `morph` and `loop` ended in a traceback without Pillow, after the video was written, although `doctor` calls Pillow optional.
 - files: scripts/fw.py (`_Parser`, `read_png`, `read_frames`, `main`), tests/test_fw.py, version fields

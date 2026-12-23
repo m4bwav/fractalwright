@@ -83,7 +83,7 @@ def envelopes(song, fps, bands="critical", allow_mp3=False):
             cmd = [sys.executable, str(mw), "envelopes", str(song), "--fps", str(fps), "--bands", str(bands), "--json", str(out)]
             if allow_mp3:
                 cmd.append("--allow-mp3")
-            p = subprocess.run(cmd, capture_output=True, text=True)
+            p = subprocess.run(cmd, capture_output=True, text=True, stdin=subprocess.DEVNULL)
             try:
                 res = json.loads(p.stdout or "{}")
             except ValueError:
@@ -109,7 +109,7 @@ def decode(song, rate=22050):
     if not ff:
         raise SystemExit("ffmpeg not on PATH: needed to decode the song")
     raw = subprocess.run([ff, "-v", "error", "-i", str(song), "-ac", "1", "-ar", str(rate), "-f", "f32le", "-"],
-                         capture_output=True, check=True).stdout
+                         capture_output=True, check=True, stdin=subprocess.DEVNULL).stdout
     return np.frombuffer(raw, "<f4").astype(np.float64)
 
 
@@ -367,12 +367,12 @@ def mux(frame_dir, fps, n, song, out):
                     "-i", str(song), "-map", "0:v:0", "-map", "1:a:0", "-vf", _fw().RGB_TO_BT709,
                     "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "18", "-r", str(fps),
                     "-c:a", "aac", "-b:a", "192k", "-t", f"{n / fps:.6f}", str(out)],
-                   check=True)
+                   check=True, stdin=subprocess.DEVNULL)
 
 
 def stream_durations(path):
     p = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "stream=codec_type,duration", "-of", "json", str(path)],
-                       capture_output=True, text=True, check=True)
+                       capture_output=True, text=True, check=True, stdin=subprocess.DEVNULL)
     return {s["codec_type"]: float(s.get("duration") or 0) for s in json.loads(p.stdout)["streams"]}
 
 
