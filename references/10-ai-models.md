@@ -2,7 +2,7 @@
 
 Research note for fractalwright. Accessed 2026-11-14. Scope: putting an exact fractal render through AI
 image or video models on Mark's ComfyUI hosts. Which models are installed, where they run and how to drive them belongs to the
-comfyui-gen skill (C:/Users/m4bwa/.claude/skills/comfyui-gen/SKILL.md), and this note does not repeat it.
+comfyui-gen skill (~/.claude/skills/comfyui-gen/SKILL.md), and this note does not repeat it.
 Owner rules that apply here: no Krea 2 in anything that may be sold, and no Meta-gated models.
 
 ## The core point
@@ -129,4 +129,4 @@ are free of copyright and personal-data problems. This is a possible export feat
   https://huggingface.co/Jonjew/FractalGeometryStyle ;
   https://huggingface.co/Borcherding/FLUX.1-dev-LoRA-FractalLand-v0.1 ; https://huggingface.co/baruga/mandelbrot-fractals ;
   https://civitai.com/models/3026561 (prompt guide)
-- Model and host inventory: comfyui-gen skill, C:/Users/m4bwa/.claude/skills/comfyui-gen/SKILL.md (local)
+- Model and host inventory: comfyui-gen skill, ~/.claude/skills/comfyui-gen/SKILL.md (local)
