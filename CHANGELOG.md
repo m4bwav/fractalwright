@@ -2,6 +2,16 @@
 
 Every change to [skills/fractalwright/SKILL.md](skills/fractalwright/SKILL.md) and its companions, newest first, each with the reason. Reasons cite findings in [RESEARCH.md](RESEARCH.md) (`R-`), lessons in [LEARNINGS.md](LEARNINGS.md) (`L-`), and test runs in [TESTS.md](TESTS.md) (`T-`). State in `evergreen.json`. Protocol: MAINTENANCE.md.
 
+### C-20261222-40 - 2026-12-22 - values that start with a minus, and videos without Pillow (0.15.4)
+- because: Python before 3.14 refused `loop --circle -0.123,0.745,0.02`, a command of the README, and `zoom --to-centre -0.75,0.1`: argparse took anything after a minus for an option unless it was a plain number. And `zoom`, `morph` and `loop` ended in a traceback without Pillow, after the video was written, although `doctor` calls Pillow optional.
+- files: scripts/fw.py (`_Parser`, `read_png`, `read_frames`, `main`), tests/test_fw.py, version fields
+- The three commands run on Python 3.11 now. The flash check reads the tool's own frames without Pillow. `sheet`, `identify` and `measure` on image files still need it, say so in one line and exit 3.
+
+### C-20261222-39 - 2026-12-22 - videos keep the palette's colours in HD (0.15.4)
+- because: L-20261222-2; ffmpeg converts RGB with the BT.601 matrix and writes no colour tag, and a player reads an untagged HD file as BT.709
+- files: scripts/fw.py (`RGB_TO_BT709`, `encode_mp4`), scripts/fw_audio.py (`mux`), tests/test_fw.py, tests/test_audio.py, LEARNINGS.md
+- Frames go to H.264 with the BT.709 matrix and tag. Worst channel of five flat patches at 1280x720: 20 of 255 off before, 2 after. Greys do not move. A video made before 0.15.4 shows its colours right after a new encode from its frames.
+
 ### C-20261222-38 - 2026-12-22 - `doctor` and the help answer without NumPy (0.15.3)
 - because: on a computer without NumPy every command ended in a traceback, `doctor` included, although `fw.py` guards its own import. The modules it loads for their commands did not.
 - files: scripts/fw.py, scripts/fw_ai.py, scripts/fw_audio.py, tests/test_fw.py, version fields

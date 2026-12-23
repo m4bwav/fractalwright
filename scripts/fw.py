@@ -11,6 +11,7 @@ import argparse
 import importlib.util
 import json
 import math
+import re
 import shutil
 import struct
 import sys
@@ -18,7 +19,7 @@ import zlib
 from decimal import Decimal
 from pathlib import Path
 
-VERSION = "0.15.3"
+VERSION = "0.15.4"
 ROOT = Path(__file__).resolve().parent.parent
 
 try:
@@ -401,6 +402,21 @@ def write_png(path, arr=None, rows=None, w=None, h=None):
            + chunk(b"IDAT", zlib.compress(raw, 6)) + chunk(b"IEND", b""))
     path.write_bytes(png)
     return path
+
+
+def read_png(path):
+    """A PNG that write_png wrote, as HxWx3 uint8, without Pillow; None for any other PNG."""
+    b = Path(path).read_bytes()
+    w, h, *kind = struct.unpack(">IIBBBBB", b[16:29])
+    if kind != [8, 2, 0, 0, 0]:
+        return None
+    at, data = 33, b""
+    while at < len(b):
+        n = struct.unpack(">I", b[at:at + 4])[0]
+        data += b[at + 8:at + 8 + n] if b[at + 4:at + 8] == b"IDAT" else b""
+        at += n + 12
+    raw = np.frombuffer(zlib.decompress(data), np.uint8).reshape(h, 1 + 3 * w)
+    return None if raw[:, 0].any() else raw[:, 1:].reshape(h, w, 3)
 
 
 def read_mask(path, threshold=128, invert=False):
@@ -869,7 +885,7 @@ def cmd_doctor(a):
     if has("PIL"):
         import PIL
         pil = PIL.__version__
-    rows.append(("Pillow", pil, "optional: measure on image files (PNG writing is built in)"))
+    rows.append(("Pillow", pil, "optional: sheet, and measure and identify on image files (PNG writing is built in)"))
     mgl = "missing"
     if has("moderngl"):
         try:
@@ -1350,8 +1366,13 @@ def read_frames(src):
     """Frame dir (PNGs) or video file -> list of float arrays HxWx3 in 0..1, plus fps (None for dirs)."""
     src = Path(src)
     if src.is_dir():
-        from PIL import Image
-        fr = [np.asarray(Image.open(p).convert("RGB"), dtype=np.float64) / 255 for p in sorted(src.glob("*.png"))]
+        fr = []
+        for p in sorted(src.glob("*.png")):
+            a = read_png(p)
+            if a is None:
+                from PIL import Image
+                a = np.asarray(Image.open(p).convert("RGB"))
+            fr.append(a.astype(np.float64) / 255)
         return fr, None
     import subprocess
     info = probe_video(src)
@@ -1647,8 +1668,16 @@ def _video_args(s, default_out):
     fw_ai.add_args(s)
 
 
+class _Parser(argparse.ArgumentParser):
+    """Python before 3.14 refuses an option value such as -0.75,0.1: anything after a minus had to be a plain number."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self._negative_number_matcher = re.compile(r"-\.?\d")
+
+
 def main(argv=None):
-    ap = argparse.ArgumentParser(prog="fw.py", description=__doc__.splitlines()[0])
+    ap = _Parser(prog="fw.py", description=__doc__.splitlines()[0])
     ap.add_argument("--version", action="version", version=VERSION)
     sub = ap.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("doctor", help="probe dependencies and accelerators")
@@ -1760,7 +1789,13 @@ def main(argv=None):
         print(f"{argv[0]} needs NumPy (python -m pip install numpy)", file=sys.stderr)
         return 3
     a = ap.parse_args(argv)
-    return a.fn(a)
+    try:
+        return a.fn(a)
+    except ModuleNotFoundError as e:
+        if e.name != "PIL":
+            raise
+        print(f"{a.cmd} needs Pillow here (python -m pip install pillow)", file=sys.stderr)
+        return 3
 
 
 if __name__ == "__main__":
