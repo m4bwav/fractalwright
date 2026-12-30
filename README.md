@@ -27,6 +27,8 @@ claude plugin marketplace add m4bwav/fractalwright
 claude plugin install fractalwright@fractalwright
 ```
 
+Google Antigravity: `agy plugin install https://github.com/m4bwav/fractalwright`.
+
 New to this? Start with [Getting started](https://github.com/m4bwav/fractalwright/wiki/Getting-Started). The script needs [Python 3.9 or later and NumPy](https://github.com/m4bwav/fractalwright/wiki/Install-Python); video needs [ffmpeg](https://github.com/m4bwav/fractalwright/wiki/Install-Ffmpeg). Without NumPy a slow pure Python fallback renders small pictures. Other agents can read `skills/fractalwright/SKILL.md` and run the script directly.
 
 ## Quick start
